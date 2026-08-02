@@ -1263,6 +1263,42 @@ thead, tfoot, tr:nth-child(even) {
   color: var(--color-text-light);
 }
 
+.publisher-list {
+  margin: var(--spacing-lg) 0;
+}
+
+.publisher-list h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.publisher-list ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.publisher-list li {
+  background: var(--color-background-alt);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.publisher-list a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.publisher-list a:hover {
+  text-decoration: underline;
+}
+
+.publisher-count {
+  color: var(--color-text-light);
+  font-size: 0.875rem;
+}
+
 /* Book Detail Page Specific Styles */
 .book-detail {
   display: grid;

@@ -62,6 +62,42 @@
     {{ end }}
   </div>
 
+  {{/* Publisher breakdown: list publishers with book counts */}}
+  {{ $publisherCounts := dict }}
+  {{ range $books }}
+    {{ with .Params.publisher }}
+      {{ $publisher := . }}
+      {{ if isset $publisherCounts $publisher }}
+        {{ $publisherCounts = merge $publisherCounts (dict $publisher (add (index $publisherCounts $publisher) 1)) }}
+      {{ else }}
+        {{ $publisherCounts = merge $publisherCounts (dict $publisher 1) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  {{ $publisherList := slice }}
+  {{ range $publisher, $count := $publisherCounts }}
+    {{ $publisherList = $publisherList | append (dict "name" $publisher "count" $count) }}
+  {{ end }}
+  {{ $publisherList = sort $publisherList "count" "desc" }}
+
+  {{ if gt (len $publisherList) 0 }}
+  <div class="publisher-list">
+    <h2>Publishers</h2>
+    <ul>
+      {{ range $publisherList }}
+      <li>
+        {{ if $.Site.Taxonomies.publisher }}
+          <a href="/publisher/{{ .name | urlize }}/">{{ .name }}</a>
+        {{ else }}
+          {{ .name }}
+        {{ end }}
+        <span class="publisher-count">({{ .count }})</span>
+      </li>
+      {{ end }}
+    </ul>
+  </div>
+  {{ end }}
+
   <hr />
 
   {{ $booksByYear := dict }}
