@@ -6,6 +6,15 @@ linkedin:
 twitter: 
 home: 
 github: 
+gitlab: 
+bitbucket: 
+wikipedia: 
+youtube: 
+facebook: 
+producthunt: 
+documents: 
+hackersofindia: 
+bluesky: 
 ---
 
 ## Professional

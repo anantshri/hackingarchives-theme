@@ -1,7 +1,7 @@
 baseurl = "/"
 locale = "en-us"
 title = "A minimal Hugo website"
-theme = "hugo-xmin"
+theme = "hackingarchives-theme"
 googleAnalytics = ""
 disqusShortname = ""
 ignoreFiles = ["\\.Rmd$", "\\.Rmarkdown$", "_files$", "_cache$"]
@@ -10,6 +10,20 @@ footnotereturnlinkcontents = "↩"
 [permalinks]
     post = "/post/:year/:month/:day/:slug/"
     note = "/note/:year/:month/:day/:slug/"
+
+[taxonomies]
+	hackers = "hacker"
+	conferences = "conference"
+	categories = "category"
+	years = "year"
+	residencies = "residency"
+	associations = "association"
+	publishers = "publisher"
+	tags = "tag"
+	tools = "tool"
+	techniques = "technique"
+	awards = "award"
+	types = "type"
 
 [[menu.main]]
     name = "Home"
