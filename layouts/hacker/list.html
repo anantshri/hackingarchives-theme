@@ -287,6 +287,36 @@
 <!-- Tools, Collaborators, Topics -->
 {{ partial "infobox-view.html" (dict "Tools" $uniqueTools "Conferences" $uniqueConferences "Collaborators" $commonCollaborators "Topics" $commonTags "Style" "table") }}
 
+<!-- Talk Tag Cloud: every tag across this hacker's talks, with counts -->
+{{- $tagCloudScratch := newScratch -}}
+{{- range .Pages -}}
+  {{- $talkTags := .Params.tag -}}
+  {{- if eq (printf "%T" $talkTags) "string" -}}
+    {{- $talkTags = slice $talkTags -}}
+  {{- end -}}
+  {{- range $talkTags -}}
+    {{- $tag := . | lower | strings.TrimSpace -}}
+    {{- if $tag -}}
+      {{- $tagCloudScratch.Add $tag 1 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $talkTagCloud := slice -}}
+{{- range $tag, $count := $tagCloudScratch.Values -}}
+  {{- $talkTagCloud = $talkTagCloud | append (dict "tag" $tag "count" $count) -}}
+{{- end -}}
+{{- $talkTagCloud = sort $talkTagCloud "count" "desc" -}}
+{{- if gt (len $talkTagCloud) 0 -}}
+<section class="talk-tags">
+  <h2>Talk Tags</h2>
+  <p class="talk-tags-cloud">
+    {{- range $talkTagCloud -}}
+      <a class="talk-tag" href="/tag/{{ .tag | urlize }}/" title="{{ .count }} talk{{ if ne .count 1 }}s{{ end }}">{{ .tag }}<span class="talk-tag-count">({{ .count }})</span></a>
+    {{- end -}}
+  </p>
+</section>
+{{- end -}}
+
 <!-- Timeline Section -->
 {{- $timelineYears := add (sub $hackerLastTalk.Year $hackerFirstTalk.Year) 1 -}}
 {{- $focusAreas := slice -}}
