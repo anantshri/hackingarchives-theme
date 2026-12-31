@@ -60,6 +60,31 @@ The theme has been customized to support different content types with specialize
 - **Dynamic Video Playlists** - YouTube playlist generation
 - **Tag Cloud Visualization** - Visual representation of community activity
 - **Performance Optimized** - Built with Hugo Booster for fast loading
+- **Per-Hacker SVG Badge** - Embeddable badge showing site title and session count for each hacker
+
+## Hacker SVG Badge
+
+Each hacker term page can emit a lightweight, embeddable SVG badge (`/hacker/<slug>/badge.svg`) showing the archive title (site title, or `params.badge_title` when set) and the number of sessions recorded for that hacker. It is designed to be pasted into a hacker's own site or social media profile:
+
+```html
+<img src="https://your-site.example/hacker/anant_shrivastava/badge.svg" alt="Hackers of India: 28 sessions" />
+```
+
+To enable it, add the `SVG` output format to the `term` outputs in your site's `config.toml`:
+
+```toml
+[outputs]
+  term = ["HTML", "SVG"]
+```
+
+Optionally set a custom label:
+
+```toml
+[params]
+  badge_title = "Hackers of India"
+```
+
+The badge only counts session-type entries (`talk`, `tool demo`/`tooldemo`, `workshop`, `panel`, `keynote`, `arsenal`); books, awards and articles are excluded so the number stays comparable to the session counts shown on the hacker page itself.
 
 ## Installation
 

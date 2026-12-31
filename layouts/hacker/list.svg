@@ -1,0 +1,38 @@
+{{- /* Badge SVG output for hacker term pages.
+     Renders a sharable, embeddable badge showing the archive title
+     (site title, or params.badge_title when set) and the number of
+     sessions recorded for this hacker.
+
+     Enabled by adding "SVG" to [outputs] term in the site config:
+       [outputs]
+         term = ["HTML", "SVG"]
+     The badge is then served at /hacker/<slug>/badge.svg
+*/ -}}
+{{- $label := site.Params.badge_title | default site.Title | default "Hacking Archives" -}}
+{{- $sessionTypes := slice "talk" "tooldemo" "tool demo" "workshop" "panel" "keynote" "arsenal" -}}
+{{- $sessions := 0 -}}
+{{- range .Pages -}}
+  {{- $t := .Params.type | default "talk" | lower | strings.TrimSpace -}}
+  {{- if in $sessionTypes $t -}}
+    {{- $sessions = add $sessions 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $value := printf "%d sessions" $sessions -}}
+{{- $fontSize := 11.0 -}}
+{{- $charW := 6.8 -}}
+{{- $padX := 8.0 -}}
+{{- $labelLen := float (strings.RuneCount $label) -}}
+{{- $valueLen := float (strings.RuneCount $value) -}}
+{{- $labelW := add (mul $labelLen $charW) (mul $padX 2) -}}
+{{- $valueW := add (mul $valueLen $charW) (mul $padX 2) -}}
+{{- $totalW := add $labelW $valueW -}}
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ $totalW }}" height="20" role="img" aria-label="{{ $label }}: {{ $value }}">
+  <title>{{ $label }}: {{ $value }}</title>
+  <rect width="{{ $labelW }}" height="20" fill="#24292e"/>
+  <rect x="{{ $labelW }}" width="{{ $valueW }}" height="20" fill="#2ea44f"/>
+  <g fill="#ffffff" text-anchor="middle" font-family="Verdana, DejaVu Sans, sans-serif" font-size="{{ $fontSize }}">
+    <text x="{{ div $labelW 2.0 }}" y="14">{{ $label }}</text>
+    <text x="{{ add $labelW (div $valueW 2.0) }}" y="14">{{ $value }}</text>
+  </g>
+</svg>
