@@ -6,9 +6,11 @@
 		"nowrapper" : true
 	},
 	{
-		"endpoint" : "https://www.slideshare.net/api/oembed/2",
 		"pattern" : "slideshare.net",
-		"remove" : "<div(.*)</div>"
+		"embed" : "https://www.slideshare.net/slideshow/embed_code/",
+		"idregex" : "^.*slideshare\\.net/slideshow/[^/]+/([0-9]+)/?.*$",
+		"idreplace" : "$1",
+		"title" : "Slideshare presentation"
 	},
 	{
 		"endpoint" : "https://www.youtube.com/oembed",
