@@ -20,7 +20,7 @@
                 {{ with .Params.icon }}<span class="focus-detail-icon">{{ . }}</span>{{ end }}
                 {{ .Title }}
             </h1>
-            <p>{{ .Params.description }}</p>
+            <p>{{ .Description }}</p>
         </div>
 
         {{/* Find all content that has any of the related tags */}}
@@ -55,7 +55,7 @@
         {{/* Count content by type - normalize by lowercasing and trimming */}}
         {{ $typeCount := dict }}
         {{ range $matching_pages }}
-            {{ $rawType := .Params.type | default "" }}
+            {{ $rawType := .Type | default "" }}
             {{ $type := $rawType | lower | strings.TrimSpace }}
             {{ if eq $type "tool demo" }}
                 {{ $type = "tooldemo" }}

@@ -19,7 +19,7 @@
     </div>
 
     <!-- Award: trophy + link to award page (like tool links) -->
-    {{ $entryType := .Params.type | default "" | lower | strings.TrimSpace }}
+    {{ $entryType := .Type | default "" | lower | strings.TrimSpace }}
     {{ if and (eq $entryType "award") .Params.award }}
     <div class="entry-award-badge">
       <img src="/fontawesome/award.svg" class="award-icon-header" alt="Award">
@@ -42,7 +42,7 @@
           , <span>{{ . | humanize | title }}</span>
         {{ end }}
       {{ end }}
-      {{ if (gt .Params.date 0) }} on {{ .Date.Format "02 Jan 2006" }}{{ end }}
+      {{ if (gt .Date 0) }} on {{ .Date.Format "02 Jan 2006" }}{{ end }}
       {{ if .Params.conference }} @ <a href="/conference/{{ .Params.conference | urlize }}">{{ .Params.conference | humanize | title }}</a>{{ end }} 
       {{ partial "subconference.html" . }}
     </div>
@@ -84,7 +84,7 @@
 
 {{ $params := .Site.Params.helpwanted }}
 {{ $hasForm := and $params $params.form_url }}
-{{ $entryType := .Params.type | default "" | lower | strings.TrimSpace }}
+{{ $entryType := .Type | default "" | lower | strings.TrimSpace }}
 {{ $isEntry := or (eq $entryType "talk") (eq $entryType "workshop") (eq $entryType "arsenal") (eq $entryType "tool demo") (eq $entryType "panel") (eq $entryType "keynote") (eq $entryType "award") }}
 {{ $isPanel := eq $entryType "panel" }}
 {{ $isArsenal := or (eq $entryType "tool demo") (eq $entryType "arsenal") }}
@@ -186,7 +186,7 @@
   <!-- Tools Section -->
   {{ if .Params.tool }}
   <div class="talk_tools">
-    This <b>{{ .Params.type }}</b> covers following tools where the speaker has contributed or authored<br/>
+    This <b>{{ .Type }}</b> covers following tools where the speaker has contributed or authored<br/>
     {{ $tools := .Params.tool }}
     {{ $type := (printf "%T" $tools) }}
     {{ if eq $type "string" }}
@@ -202,7 +202,7 @@
   <!-- Techniques Section -->
   {{ if .Params.technique }}
   <div class="talk_tools">
-    This <b>{{ .Params.type }}</b> covers technique(s) listed below<br/>
+    This <b>{{ .Type }}</b> covers technique(s) listed below<br/>
     {{ $tools := .Params.technique }}
     {{ $type := (printf "%T" $tools) }}
     {{ if eq $type "string" }}
@@ -263,7 +263,7 @@
   <section class="entry-abstract">
     <h2>Abstract</h2>
     {{ if $.Params.award }}
-    <p><strong>Recognized as <a href="{{ $.Params.conf_link }}">{{ $.Params.award | humanize | title }} in the year {{ dateFormat "2006" $.Params.Date }}</a></strong></p>
+    <p><strong>Recognized as <a href="{{ $.Params.conf_link }}">{{ $.Params.award | humanize | title }} in the year {{ dateFormat "2006" $.Date }}</a></strong></p>
     {{ end }}
     {{- . -}}
   </section>

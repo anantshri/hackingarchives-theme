@@ -7,7 +7,7 @@
 {{- range $name, $taxonomy := $.Site.Taxonomies.hacker -}}
   {{- $s := newScratch -}}
   {{- range $taxonomy.Pages -}}
-    {{- $rawType := .Params.type | default "talk" | lower | strings.TrimSpace -}}
+    {{- $rawType := .Type | default "talk" | lower | strings.TrimSpace -}}
     {{- $t := $rawType -}}
     {{- if eq $t "tool demo" -}}
       {{- $t = "tooldemo" -}}

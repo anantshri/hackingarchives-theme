@@ -79,7 +79,7 @@
   {{ $largestFontSize := 2.7 }}
   {{ $smallestFontSize := 1.5 }}
   {{ $max := add (len (index $.Site.Taxonomies.award.ByCount 0).Pages) 1 }}
-  {{ $min := len (index $.Site.Taxonomies.award.ByCount.Reverse 0).Pages }}
+  {{ $min := len (index (collections.Reverse $.Site.Taxonomies.award.ByCount) 0).Pages }}
   {{ $spread := sub $max $min }}
   {{ $fontStep := cond (gt $spread 0) (div (sub $largestFontSize $smallestFontSize) $spread) 0 }}
   <div style="margin-bottom: 1.5rem;">

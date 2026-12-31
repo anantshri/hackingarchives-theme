@@ -1,0 +1,301 @@
+{{ partial "header.html" . }}
+
+{{- $y := .File.ContentBaseName -}}
+{{- $yearOk := eq (len (findRE "^[0-9]{4}$" $y)) 1 -}}
+{{- $stats := partialCached "year-stats.html" . "all-years-v1" -}}
+{{- $s := dict -}}
+{{- if $yearOk -}}{{- $s = index $stats $y -}}{{- end -}}
+
+{{- /* talk list: year window derived from the page's own name — works without stats data */ -}}
+{{- $talks := slice -}}
+{{- if $yearOk -}}
+  {{- $start := time (printf "%s-01-01" $y) -}}
+  {{- $end := time (printf "%d-01-01" (add (int $y) 1)) -}}
+  {{- $talks = where (where site.RegularPages "Section" "hacker") "Date" "ge" $start -}}
+  {{- $talks = where $talks "Date" "lt" $end -}}
+{{- end -}}
+
+{{- /* Prev/next year navigation — top: last | current | next */ -}}
+{{- if $yearOk -}}
+{{- $yearRows := slice -}}
+{{- range $yy, $v := $stats -}}{{- $yearRows = $yearRows | append (dict "y" (int $yy)) -}}{{- end -}}
+{{- $yearRows = sort $yearRows "y" "desc" -}}
+{{- $cur := -1 -}}
+{{- range $i, $r := $yearRows -}}{{- if eq (printf "%d" $r.y) $y -}}{{- $cur = $i -}}{{- end -}}{{- end -}}
+{{- $prevY := "" -}}
+{{- $nextY := "" -}}
+{{- if and (ge $cur 0) (lt (add $cur 1) (len $yearRows)) -}}{{- $prevY = printf "%d" (index $yearRows (add $cur 1)).y -}}{{- end -}}
+{{- if ge $cur 1 -}}{{- $nextY = printf "%d" (index $yearRows (sub $cur 1)).y -}}{{- end -}}
+<nav class="year-navigation" aria-label="Year navigation">
+  <span class="year-nav-prev">{{- with $prevY }}<a href="/year/{{ . }}/">&#171; {{ . }}</a>{{ end -}}</span>
+  <span class="year-nav-cur">{{ $y }}</span>
+  <span class="year-nav-next">{{- with $nextY }}<a href="/year/{{ . }}/">{{ . }} &#187;</a>{{ end -}}</span>
+</nav>
+{{- end -}}
+
+{{- /* session buckets, fixed order first (Talk, Panel, Tool Demo), then the rest */ -}}
+{{- $bTalk := slice -}}
+{{- $bPanel := slice -}}
+{{- $bDemo := slice -}}
+{{- $bKeynote := slice -}}
+{{- $bWorkshop := slice -}}
+{{- $bOther := slice -}}
+{{- range $talks -}}
+  {{- $t := .Type | default "talk" | lower | strings.TrimSpace -}}
+  {{- if eq $t "talk" -}}{{- $bTalk = $bTalk | append . -}}
+  {{- else if eq $t "panel" -}}{{- $bPanel = $bPanel | append . -}}
+  {{- else if or (eq $t "tool demo") (eq $t "arsenal") -}}{{- $bDemo = $bDemo | append . -}}
+  {{- else if eq $t "keynote" -}}{{- $bKeynote = $bKeynote | append . -}}
+  {{- else if eq $t "workshop" -}}{{- $bWorkshop = $bWorkshop | append . -}}
+  {{- else -}}{{- $bOther = $bOther | append . -}}{{- end -}}
+{{- end -}}
+
+<div class="confcontent year-page">
+
+  {{- if and $yearOk $s -}}
+  {{/* Auto-generated lede */}}
+  {{/* Quick stats strip (mirrors home page stat cards) */}}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-card-number">{{ $s.entries }}</div><div class="stat-card-label">Talks</div></div>
+    <div class="stat-card"><div class="stat-card-number">{{ $s.confcount }}</div><div class="stat-card-label">Conferences</div></div>
+    <div class="stat-card"><div class="stat-card-number">{{ $s.speakers_ind_count }}</div><div class="stat-card-label">Indian Speakers</div></div>
+    <div class="stat-card"><div class="stat-card-number">{{ $s.toolscount }}</div><div class="stat-card-label">Tools Demoed</div></div>
+    <div class="stat-card"><div class="stat-card-number">{{ $s.books_count }}</div><div class="stat-card-label">Books</div></div>
+  </div>
+  {{- end -}}
+
+  {{ .Content }}
+
+  {{- if and $yearOk $s -}}
+  {{- if $s.full -}}
+
+  {{/* Top topics: ranked focus areas with share + YoY delta */}}
+  {{- if gt (len $s.topics) 0 -}}
+  <section class="year-section">
+    <h2>Top Topics of {{ $y }}</h2>
+    <div class="year-topics-grid">
+      {{- range $i, $t := $s.topics -}}
+      <div class="year-topic-card">
+        <div class="year-topic-name"><span class="year-topic-icon">{{ $t.icon }}</span>{{ $t.name }}</div>
+        <div class="year-topic-count">{{ $t.count }}</div>
+        <div class="year-topic-meta">{{ printf "%.1f%%" $t.share }} of tagged talks{{- $d := "" -}}{{- with $s.yoy -}}{{- with .topic_deltas -}}{{- $d = index . $t.key -}}{{- end -}}{{- end -}}{{- if $d -}}{{- if gt $d.delta 0.0 }} <span class="yoy-chip up">&#9650; {{ printf "%.1f pp" $d.delta }}</span>{{- else if lt $d.delta 0.0 }} <span class="yoy-chip down">&#9660; {{ printf "%.1f pp" (mul $d.delta -1.0) }}</span>{{- end -}}{{- end -}}</div>
+      </div>
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+
+  {{/* Year over year */}}
+  {{- with $s.yoy -}}{{- if isset . "prev_entries" -}}
+  <section class="year-section">
+    <h2>{{ $y }} vs {{ .prev_year }}</h2>
+    <p>
+      {{ $s.entries }} talks vs {{ .prev_entries }} in {{ .prev_year }} ({{ printf "%+.1f%%" .entries_pct }}),
+      {{ $s.new_speakers }} speakers appeared for the first time.
+    </p>
+    {{- if or (gt (len .risers) 0) (gt (len .fallers) 0) -}}
+    <div class="info-box-table">
+      <table>
+        {{- if gt (len .risers) 0 -}}
+        <tr><th>Gaining ground</th><td><div class="focus-area-chips">
+          {{- range .risers -}}<a href="/focus/{{ .key }}/" class="focus-chip">{{ .name }} <span class="focus-chip-count">+{{ printf "%.1f pp" .delta }}</span></a>{{- end -}}
+        </div></td></tr>
+        {{- end -}}
+        {{- if gt (len .fallers) 0 -}}
+        <tr><th>Losing ground</th><td><div class="focus-area-chips">
+          {{- range .fallers -}}<a href="/focus/{{ .key }}/" class="focus-chip">{{ .name }} <span class="focus-chip-count">{{ printf "%.1f pp" .delta }}</span></a>{{- end -}}
+        </div></td></tr>
+        {{- end -}}
+      </table>
+    </div>
+    {{- end -}}
+  </section>
+  {{- end -}}{{- end -}}
+
+  {{/* Top speakers (Indian; international co-speakers appear inline on entries) */}}
+  {{- if gt (len $s.speakers_ind) 0 -}}
+  <section class="year-section">
+    <h2>Top Speakers of {{ $y }}</h2>
+    <div class="info-box-table">
+      <table>
+        <tr><th>Indian Speakers</th><td><div class="collaborators-with-photos">
+          {{- range $s.speakers_ind -}}
+            {{- $speakerSlug := .slug -}}
+            {{- $photopath := "" -}}
+            {{- range $ext := slice ".jpg" ".png" ".jpeg" ".jfif" ".svg" -}}
+              {{- with resources.Get (path.Join "hacker" (printf "%s%s" $speakerSlug $ext)) -}}
+                {{- $img := . -}}
+                {{- if ne $ext ".svg" -}}
+                  {{- with try (.Resize "48x48 q100") -}}
+                    {{- if not .Err -}}
+                      {{- $img = .Value -}}
+                    {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- $photopath = $img.RelPermalink -}}
+                {{- break -}}
+              {{- end -}}
+            {{- end -}}
+            <a href="/hacker/{{ .slug }}/" class="collaborator-link">
+              {{- if $photopath -}}<img src="{{ $photopath }}" alt="{{ .title }}" class="collaborator-photo" width="24" height="24" loading="lazy">{{- end -}}
+              <span>{{ .title }} ({{ .count }})</span>
+            </a>
+          {{- end -}}
+        </div></td></tr>
+      </table>
+    </div>
+  </section>
+  {{- end -}}
+
+  {{/* Top conferences with logos */}}
+  {{- if gt (len $s.confs) 0 -}}
+  <section class="year-section">
+    <h2>Top Conferences of {{ $y }}</h2>
+    <div class="focus-area-chips">
+      {{- range $s.confs -}}
+        {{- $ckey := .key -}}
+        {{- $clogo := "" -}}
+        {{- range $ext := slice ".webp" ".jpg" ".png" ".jpeg" ".jfif" ".svg" -}}
+          {{- with resources.Get (path.Join "conference" (printf "%s%s" $ckey $ext)) -}}
+            {{- $clogo = .RelPermalink -}}
+            {{- break -}}
+          {{- end -}}
+        {{- end -}}
+        <a href="/conference/{{ .key }}/" class="focus-chip">{{ with $clogo }}<img src="{{ . }}" alt="" class="chip-logo" loading="lazy">{{ end }}{{ .label }} <span class="focus-chip-count">{{ .count }}</span></a>
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+
+  {{/* Top tools with logos */}}
+  {{- if gt (len $s.tools) 0 -}}
+  <section class="year-section">
+    <h2>Top Tools of {{ $y }}</h2>
+    <div class="focus-area-chips">
+      {{- range $s.tools -}}
+        {{- $tslug := .slug -}}
+        {{- $tlogo := "" -}}
+        {{- range $ext := slice ".webp" ".svg" ".jpg" ".png" ".jpeg" ".jfif" ".gif" -}}
+          {{- with resources.Get (path.Join "tool" (printf "%s%s" $tslug $ext)) -}}
+            {{- $tlogo = .RelPermalink -}}
+            {{- break -}}
+          {{- end -}}
+        {{- end -}}
+        <a href="/tool/{{ .slug }}/" class="focus-chip">{{ with $tlogo }}<img src="{{ . }}" alt="" class="chip-logo" loading="lazy">{{ end }}{{ .name }} <span class="focus-chip-count">{{ .count }}</span></a>
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+
+  {{/* Most-used tags (secondary view) */}}
+  {{- if gt (len $s.tags) 0 -}}
+  <section class="year-section">
+    <h2>Most-used Tags in {{ $y }}</h2>
+    <div class="focus-area-chips">
+      {{- range $s.tags -}}<a href="/tag/{{ .tag }}/" class="focus-chip">#{{ .tag }} <span class="focus-chip-count">{{ .count }}</span></a>{{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+
+  {{/* Methodology */}}
+  <section class="year-section year-methodology">
+    <h2>How we counted</h2>
+    <small>
+      Years are derived from each entry's date &mdash; no separate year field is used. Speaker counts are per
+      distinct talk; a slug counts as Indian if it appears in any <code>hacker</code> field, otherwise it is
+      listed as an international co-speaker. Topics roll raw tags up into focus areas; a talk is counted once
+      per focus area, so topic shares can add up to more than 100%. Tag density varies between years, which
+      affects share comparisons.
+    </small>
+  </section>
+
+  {{- end -}}{{- /* end $s.full */ -}}
+
+  {{/* Books published this year (cover grid, shown regardless of the stats threshold) */}}
+  {{- if gt (len $s.books) 0 -}}
+  <section class="year-section">
+    <h2>Books published in {{ $y }}</h2>
+    {{- /* Row plan: <=12 books -> 2 balanced rows (equal when even); >12 -> ceil(n/6)
+           rows sized ceil(n/rows) so no row exceeds 6 covers */ -}}
+    {{- $books := $s.books -}}
+    {{- $n := len $books -}}
+    {{- $rows := 1 -}}
+    {{- if gt $n 6 -}}{{- $rows = 2 -}}{{- end -}}
+    {{- if gt $n 12 -}}{{- $rows = div (add $n 5) 6 -}}{{- end -}}
+    {{- $full := div $n $rows -}}
+    {{- $extra := mod $n $rows -}}
+    {{- $offset := 0 -}}
+    {{- range $r := seq 0 (sub $rows 1) -}}
+      {{- $take := $full -}}{{- if lt $r $extra -}}{{- $take = add $take 1 -}}{{- end -}}
+      {{- if gt $take 0 -}}
+      <div class="year-books-grid cols-{{ $take }}">
+        {{- range first $take (after $offset $books) -}}
+        {{- $isbn := urlize .Params.print_isbn13 -}}
+        {{- $cover := "" -}}
+        {{- with try (resources.GetMatch (printf "/book/%s.*" $isbn)) -}}
+          {{- if not .Err -}}
+            {{- with .Value -}}{{- $cover = (.Resize "x300 q100").RelPermalink -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+        <div class="year-book-card">
+          <a href="{{ .RelPermalink }}">
+            {{- if $cover -}}
+              <img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy">
+            {{- else -}}
+              <div class="year-book-placeholder">&#128218;</div>
+            {{- end -}}
+            <span class="year-book-title">{{ .Title }}</span>
+          </a>
+        </div>
+        {{- end -}}
+      </div>
+      {{- $offset = add $offset $take -}}
+      {{- end -}}
+    {{- end -}}
+  </section>
+  {{- end -}}
+
+  {{- end -}}{{- /* end $yearOk $s */ -}}
+
+  {{- /* Talk timeline, split by type: Talk, Panel, Tool Demo, then the rest */ -}}
+  {{- if $yearOk -}}
+  <div class="listing">
+    <h2>Sessions in {{ $y }}</h2>
+    <hr/>
+    {{- $buckets := slice
+          (dict "label" "Talks" "pages" $bTalk)
+          (dict "label" "Panels" "pages" $bPanel)
+          (dict "label" "Tool Demos" "pages" $bDemo)
+          (dict "label" "Keynotes" "pages" $bKeynote)
+          (dict "label" "Workshops" "pages" $bWorkshop)
+          (dict "label" "Other sessions" "pages" $bOther) -}}
+    {{- /* Section markers: Talks | Panels | Tool Demos | Keynotes | ... (anchor chips) */ -}}
+    {{- $sessionMarkers := slice -}}
+    {{- range $buckets -}}
+      {{- if gt (len .pages) 0 -}}
+        {{- $sessionMarkers = $sessionMarkers | append (dict "label" .label "count" (len .pages) "id" (printf "sessions-%s" (.label | urlize))) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if gt (len $sessionMarkers) 0 -}}
+    <nav class="session-markers" aria-label="Session categories">
+      {{- range $i, $m := $sessionMarkers -}}
+        {{- if gt $i 0 -}}<span class="session-marker-sep" aria-hidden="true">|</span>{{- end -}}
+        <a class="session-marker" href="#{{ $m.id }}">{{ $m.label }} <span class="session-marker-count">{{ $m.count }}</span></a>
+      {{- end -}}
+    </nav>
+    {{- end -}}
+    {{- range $buckets -}}
+      {{- if gt (len .pages) 0 -}}
+      <h3 id="sessions-{{ .label | urlize }}">{{ .label }} ({{ len .pages }})</h3>
+      {{ partial "timeline-view.html" (dict "Pages" .pages "Context" $ "Style" "simple" "ShowConference" true "ShowHackers" true "ShowType" false "NoYearGroup" true) }}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq (len $talks) 0 -}}
+    <p class="year-lede">No sessions recorded for {{ $y }} yet{{ if $s }}{{ if gt $s.books_count 0 }} &mdash; {{ $s.books_count }} book{{ if gt $s.books_count 1 }}s{{ end }} above{{ end }}{{ end }}.</p>
+    {{- end -}}
+  </div>
+
+  {{- end -}}
+</div>
+
+{{ partial "footer.html" . }}

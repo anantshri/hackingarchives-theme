@@ -10,12 +10,12 @@
 
 <div>
     <u>
-        This site currently lists <b>{{ len (where (where .Site.RegularPages "Section" "!=" "") "Params.type" "not in" $excludedTypes) }}</b> entries by
+        This site currently lists <b>{{ len (where (where .Site.RegularPages "Section" "!=" "") "Type" "not in" $excludedTypes) }}</b> entries by
         
         {{ $filteredTaxonomies := slice }}
         
         {{ range $name, $taxonomy := $.Site.Taxonomies.hacker.ByCount }}
-            {{ $filteredPages := where $taxonomy.Pages "Params.type" "not in" $excludedTypes }}
+            {{ $filteredPages := where $taxonomy.Pages "Type" "not in" $excludedTypes }}
             {{ if gt (len $filteredPages) 1 }}
                 {{ $filteredTaxonomies = $filteredTaxonomies | append (dict "Name" $taxonomy.Name "Pages" $filteredPages) }}
             {{ end }}

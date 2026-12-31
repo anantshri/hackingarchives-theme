@@ -13,6 +13,8 @@
     - ShowConference: If true, shows conference link (default: true)
     - ShowHackers: If true, shows hacker links (default: true)
     - ShowType: If true, shows type badge (default: true)
+    - NoYearGroup: if true, never shows the "Jump to year" nav or year headers even for 6+
+      entries (used by year pages, which are already scoped to a single year)
     - CurrentHacker: If set, hide authors when only this hacker; show all if multiple authors
     
     Year grouping: If total entries < 6, all items are shown in one section (no year headers).
@@ -29,6 +31,7 @@
 {{- $currentHacker := .CurrentHacker | default "" -}}
 {{- $showFocusArea := .ShowFocusArea | default false -}}
 {{- $showTags := .ShowTags | default false -}}
+{{- $noYearGroup := .NoYearGroup | default false -}}
 
 {{/* Load focus area data from content files */}}
 {{- $focusAreaConfig := dict -}}
@@ -40,9 +43,9 @@
   {{- end -}}
 {{- end -}}
 
-{{/* Group by year only when 6+ entries; otherwise single section */}}
+{{/* Group by year only when 6+ entries (unless NoYearGroup); otherwise single section */}}
 {{- $totalEntries := len $pages -}}
-{{- $groupByYear := ge $totalEntries 6 -}}
+{{- $groupByYear := and (ge $totalEntries 6) (not $noYearGroup) -}}
 
 {{/* Build params dict for item templates - include ShowYearInDate when not grouping by year */}}
 {{- $itemParams := dict "ShowConference" $showConference "ShowHackers" $showHackers "ShowType" $showType "CurrentHacker" $currentHacker "ShowFocusArea" $showFocusArea "FocusAreaConfig" $focusAreaConfig "ShowTags" $showTags "ShowYearInDate" (not $groupByYear) -}}
@@ -238,12 +241,12 @@
         
         {{- if and $showConference $page.Params.conference -}}
             <span class="timeline-sep">-</span>
-            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ $page.Params.conference | humanize | title }}</a>{{- if $page.Params.subconference -}}<span class="timeline-subconf">({{ $page.Params.subconference | humanize | title }})</span>{{- else if and (eq (lower $page.Params.conference) "blackhat") (eq (lower $page.Params.Type) "tool demo") -}}<span class="timeline-subconf">(Arsenal)</span>{{- else if and (eq (lower $page.Params.conference) "defcon") (eq (lower $page.Params.Type) "tool demo") -}}<span class="timeline-subconf">(DemoLabs)</span>{{- end -}}
+            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ $page.Params.conference | humanize | title }}</a>{{- if $page.Params.subconference -}}<span class="timeline-subconf">({{ $page.Params.subconference | humanize | title }})</span>{{- else if and (eq (lower $page.Params.conference) "blackhat") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(Arsenal)</span>{{- else if and (eq (lower $page.Params.conference) "defcon") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(DemoLabs)</span>{{- end -}}
         {{- end -}}
         
-        {{- if and $showType $page.Params.type -}}
+        {{- if and $showType $page.Type -}}
             <span class="timeline-sep">-</span>
-            <span class="timeline-simple-type">{{ $page.Params.type | humanize }}</span>
+            <span class="timeline-simple-type">{{ $page.Type | humanize }}</span>
         {{- end -}}
         
         <span class="timeline-sep">-</span>
@@ -294,9 +297,9 @@
     <div class="timeline-item">
         <div class="timeline-date">{{ $page.Date.Format "2006/01/02" }}</div>
         <div class="timeline-content">
-            {{- if and $showType $page.Params.type -}}
-                <span class="badge{{ if or (eq $page.Params.type "Keynote") (eq $page.Params.type "Book") }} badge-secondary{{ end }}">
-                    <a href="/type/{{ $page.Params.type | urlize }}/">{{ $page.Params.type | humanize | title }}</a>
+            {{- if and $showType $page.Type -}}
+                <span class="badge{{ if or (eq $page.Type "Keynote") (eq $page.Type "Book") }} badge-secondary{{ end }}">
+                    <a href="/type/{{ $page.Type | urlize }}/">{{ $page.Type | humanize | title }}</a>
                 </span>
             {{- end -}}
             
@@ -336,7 +339,7 @@
     
     <div class="timeline-card">
         <div class="timeline-card-header">
-            <span class="timeline-card-type">{{ $page.Params.type | humanize | title }}</span>
+            <span class="timeline-card-type">{{ $page.Type | humanize | title }}</span>
             <span class="timeline-card-date">{{ $page.Date.Format "Jan 2006" }}</span>
         </div>
         <h3 class="timeline-card-title">
@@ -378,7 +381,7 @@
     <tr>
         <td class="col-date">{{ $page.Date.Format "2006-01-02" }}</td>
         {{- if $showType -}}
-            <td class="col-type"><span class="badge badge-sm">{{ $page.Params.type | humanize }}</span></td>
+            <td class="col-type"><span class="badge badge-sm">{{ $page.Type | humanize }}</span></td>
         {{- end -}}
         {{- if $showConference -}}
             <td class="col-conf"><a href="/conference/{{ lower $page.Params.conference | urlize }}">{{ $page.Params.conference | humanize | title }}</a></td>
@@ -427,8 +430,8 @@
     <div class="timeline-minimal-item">
         <code class="timeline-minimal-date">{{ if $showYearInDate }}{{ $page.Date.Format "2006/01/02" }}{{ else }}{{ $page.Date.Format "01/02" }}{{ end }}</code>
         <span class="timeline-minimal-separator">---</span>
-        {{- if and $showType $page.Params.type -}}
-            <span class="timeline-minimal-type">[{{ $page.Params.type | upper | truncate 4 "" }}]</span>
+        {{- if and $showType $page.Type -}}
+            <span class="timeline-minimal-type">[{{ $page.Type | upper | truncate 4 "" }}]</span>
         {{- end -}}
         <a href="{{ $page.RelPermalink }}">{{ $page.Title | markdownify }}</a>
         {{- if and $showConference $page.Params.conference -}}

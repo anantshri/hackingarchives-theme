@@ -19,7 +19,7 @@
 {{- /* --- Stats Computation (using Scratch.Add for reliable counting) --- */ -}}
 {{- $countScratch := newScratch -}}
 {{- range .Pages -}}
-  {{- $category := .Params.type -}}
+  {{- $category := .Type -}}
   {{- if $category -}}
     {{- $normalizedType := $category | lower | strings.TrimSpace -}}
     {{- if eq $normalizedType "tool demo" -}}

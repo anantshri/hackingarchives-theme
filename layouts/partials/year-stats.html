@@ -1,0 +1,373 @@
+{{/*
+  Year stats: per-year aggregation for /year/<YYYY>/ pages.
+
+  The year is derived from each page's .Date (talks: section "hacker"; books: section "book",
+  preferring published_on over date). No year: frontmatter is read or required.
+
+  Usage (from layouts/year/*.html):
+    {{ $stats := partialCached "year-stats.html" . "all-years-v1" }}
+    {{ $s := index $stats "2025" }}
+
+  Cached with partialCached because it walks the whole site once and serves every year page.
+
+  Returns: map[yearString] -> dict with:
+    entries, full (>= 20 entries),
+    types (slice: name/count, all types),
+    confcount, confs (top 10: key/variant/label/count),
+    topics (top 10: key/name/icon/blurb/count/share),
+    tags (top 15: tag/count),
+    speakers_ind (top 10: slug/title/count), speakers_ind_count,
+    speakers_intl (top 10: slug/title/count), speakers_intl_count,
+    tools (top 10: slug/name/count), toolscount,
+    books (slice of book pages), books_count,
+    new_speakers,
+    yoy (prev_year, prev_entries, entries_delta, entries_pct, topic_deltas map, risers/fallers top 5)
+
+  Counting rules:
+  - one count per talk per focus area (tag -> area via content/focus related_tags)
+  - speakers deduped per talk (uniq of hacker + morehackers)
+  - Indian = slug appears in some hacker: field anywhere; morehackers-only = international
+  - top-N ties broken deterministically via composite "skey" (count desc, key asc)
+  - counters are plain dicts keyed "<year>|<value>" — scratch objects are never stored in
+    dicts (struct methods do not survive the interface{} round-trip) and never iterated
+*/}}
+
+{{- /* Stage 0: focus area config + inverted tag -> [area keys] index */ -}}
+{{- $focusAreaPages := where site.Pages "Section" "focus" -}}
+{{- $focusAreaPages = where $focusAreaPages ".Params.focus_key" "!=" nil -}}
+{{- $focusAreaConfig := dict -}}
+{{- range $focusAreaPages -}}
+  {{- $focusAreaConfig = merge $focusAreaConfig (dict .Params.focus_key (dict "name" .Title "color" .Params.color "icon" .Params.icon "blurb" .Description "tags" .Params.related_tags)) -}}
+{{- end -}}
+
+{{- $tagAreas := dict -}}
+{{- range $areaKey, $areaData := $focusAreaConfig -}}
+  {{- $rl := $areaData.tags -}}
+  {{- if and $rl (eq (printf "%T" $rl) "string") -}}{{- $rl = slice $rl -}}{{- end -}}
+  {{- if $rl -}}
+    {{- range $rl -}}
+      {{- $t := . | lower | strings.TrimSpace -}}
+      {{- if $t -}}
+        {{- $prev := index $tagAreas $t | default slice -}}
+        {{- if not (in $prev $areaKey) -}}
+          {{- $tagAreas = merge $tagAreas (dict $t ($prev | append $areaKey)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Stage 1: pre-passes — Indian-speaker set + per-slug earliest talk year */ -}}
+{{- $indian := dict -}}
+{{- $firstYear := dict -}}
+{{- range where site.RegularPages "Section" "hacker" -}}
+  {{- $page := . -}}
+  {{- $hRaw := .Params.hacker -}}
+  {{- if and $hRaw (eq (printf "%T" $hRaw) "string") -}}{{- $hRaw = slice $hRaw -}}{{- end -}}
+  {{- if $hRaw -}}
+    {{- range $hRaw -}}
+      {{- $slug := . | lower | strings.TrimSpace -}}
+      {{- if $slug -}}
+        {{- $indian = merge $indian (dict $slug true) -}}
+        {{- $fy := index $firstYear $slug -}}
+        {{- if or (not $fy) (lt $page.Date.Year $fy) -}}
+          {{- $firstYear = merge $firstYear (dict $slug $page.Date.Year) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* first-year tracking also covers morehackers-only slugs, so "new speakers" counts every speaker */ -}}
+  {{- $mRaw := .Params.morehackers -}}
+  {{- if and $mRaw (eq (printf "%T" $mRaw) "string") -}}{{- $mRaw = slice $mRaw -}}{{- end -}}
+  {{- if $mRaw -}}
+    {{- range $mRaw -}}
+      {{- $slug := . | lower | strings.TrimSpace -}}
+      {{- if $slug -}}
+        {{- $fy := index $firstYear $slug -}}
+        {{- if or (not $fy) (lt $page.Date.Year $fy) -}}
+          {{- $firstYear = merge $firstYear (dict $slug $page.Date.Year) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Stage 2: main pass — bucket every page per year into composite-keyed count dicts */ -}}
+{{- $yearList := slice -}}
+{{- $yearBooks := dict -}}
+{{- $entryN := dict -}}
+{{- $typeN := dict -}}
+{{- $confN := dict -}}
+{{- $toolN := dict -}}
+{{- $tagN := dict -}}
+{{- $focusN := dict -}}
+{{- $indN := dict -}}
+{{- $intlN := dict -}}
+{{- range site.RegularPages -}}
+  {{- $pg := . -}}
+  {{- if eq .Section "hacker" -}}
+    {{- if ge .Date.Year 1900 -}}
+      {{- $y := printf "%d" .Date.Year -}}
+      {{- if not (in $yearList $y) -}}{{- $yearList = $yearList | append $y -}}{{- end -}}
+      {{- $entryN = merge $entryN (dict $y (add (index $entryN $y | default 0) 1)) -}}
+
+      {{- with .Type -}}
+        {{- $t := lower (strings.TrimSpace (string .)) -}}
+        {{- if $t -}}
+          {{- $k := printf "%s|%s" $y $t -}}
+          {{- $typeN = merge $typeN (dict $k (add (index $typeN $k | default 0) 1)) -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- with .Params.conference -}}
+        {{- $c := . | lower | strings.TrimSpace -}}
+        {{- if eq $c "blackhat" -}}
+          {{- $parts := split $pg.File.ContentBaseName "_" -}}
+          {{- if and (ge (len $parts) 2) (in (slice "usa" "us" "eu" "europe" "asia" "sector") (index $parts 1)) -}}
+            {{- $c = printf "%s_%s" $c (index $parts 1) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $c -}}
+          {{- $k := printf "%s|%s" $y $c -}}
+          {{- $confN = merge $confN (dict $k (add (index $confN $k | default 0) 1)) -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- with .Params.tool -}}
+        {{- $tl := slice -}}
+        {{- if eq (printf "%T" .) "string" -}}
+          {{- $tl = $tl | append . -}}
+        {{- else -}}
+          {{- range . -}}{{- $tl = $tl | append . -}}{{- end -}}
+        {{- end -}}
+        {{- range $tl -}}
+          {{- $t := . | lower | strings.TrimSpace -}}
+          {{- if $t -}}
+            {{- $k := printf "%s|%s" $y $t -}}
+            {{- $toolN = merge $toolN (dict $k (add (index $toolN $k | default 0) 1)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- $pageTags := slice -}}
+      {{- with .Params.tag -}}
+        {{- if eq (printf "%T" .) "string" -}}
+          {{- $pageTags = $pageTags | append . -}}
+        {{- else -}}
+          {{- range . -}}{{- $pageTags = $pageTags | append . -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $pageTags = uniq $pageTags -}}
+      {{- $talkAreas := dict -}}
+      {{- range $pageTags -}}
+        {{- $t := . | lower | strings.TrimSpace -}}
+        {{- if $t -}}
+          {{- $k := printf "%s|%s" $y $t -}}
+          {{- $tagN = merge $tagN (dict $k (add (index $tagN $k | default 0) 1)) -}}
+          {{- /* collect areas per talk: one count per talk per focus area, not per tag */ -}}
+          {{- range index $tagAreas $t | default slice -}}
+            {{- $talkAreas = merge $talkAreas (dict . true) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range $a, $v := $talkAreas -}}
+        {{- $fk := printf "%s|%s" $y $a -}}
+        {{- $focusN = merge $focusN (dict $fk (add (index $focusN $fk | default 0) 1)) -}}
+      {{- end -}}
+
+      {{- /* Speaker classification (per talk): a slug counts as Indian only from hacker:
+             occurrences; a morehackers: occurrence counts as international only when the slug
+             is not globally Indian (its Indian count comes from its own hacker: talk). */ -}}
+      {{- $slugs := slice -}}
+      {{- $hset := dict -}}
+      {{- $hRaw := .Params.hacker -}}
+      {{- if and $hRaw (eq (printf "%T" $hRaw) "string") -}}{{- $hRaw = slice $hRaw -}}{{- end -}}
+      {{- if $hRaw -}}{{- range $hRaw -}}{{- $s := . | lower | strings.TrimSpace -}}{{- if $s -}}{{- $slugs = $slugs | append $s -}}{{- $hset = merge $hset (dict $s true) -}}{{- end -}}{{- end -}}{{- end -}}
+      {{- $mRaw := .Params.morehackers -}}
+      {{- if and $mRaw (eq (printf "%T" $mRaw) "string") -}}{{- $mRaw = slice $mRaw -}}{{- end -}}
+      {{- if $mRaw -}}{{- range $mRaw -}}{{- $s := . | lower | strings.TrimSpace -}}{{- if $s -}}{{- $slugs = $slugs | append $s -}}{{- end -}}{{- end -}}{{- end -}}
+      {{- range uniq $slugs -}}
+        {{- if index $hset . -}}
+          {{- $k := printf "%s|%s" $y . -}}
+          {{- $indN = merge $indN (dict $k (add (index $indN $k | default 0) 1)) -}}
+        {{- else if not (index $indian .) -}}
+          {{- $k := printf "%s|%s" $y . -}}
+          {{- $intlN = merge $intlN (dict $k (add (index $intlN $k | default 0) 1)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if eq .Section "book" -}}
+    {{- $d := .Date -}}
+    {{- /* published_on preferred over date (guarded — an unparseable value keeps .Date) */ -}}
+    {{- with .Params.published_on -}}
+      {{- $pd := try (time .) -}}
+      {{- if not $pd.Err -}}{{- $d = $pd.Value -}}{{- end -}}
+    {{- end -}}
+    {{- if ge $d.Year 1900 -}}
+      {{- $y := printf "%d" $d.Year -}}
+      {{- $yearBooks = merge $yearBooks (dict $y ((index $yearBooks $y | default slice) | append .)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Years with books but no talks still get a page entry */ -}}
+{{- range $bkY, $pages := $yearBooks -}}
+  {{- if not (in $yearList $bkY) -}}{{- $yearList = $yearList | append $bkY -}}{{- end -}}
+{{- end -}}
+
+{{- /* Stage 3a: ranked slices + counts per year */ -}}
+{{- $out := dict -}}
+{{- range $y := $yearList -}}
+  {{- $entries := index $entryN $y | default 0 -}}
+  {{- $full := ge $entries 20 -}}
+  {{- $yp := printf "%s|" $y -}}
+
+  {{- $types := slice -}}
+  {{- range $k, $c := $typeN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $name := strings.TrimPrefix $yp $k -}}
+      {{- if gt $c 1 -}}{{- $types = $types | append (dict "name" $name "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $name)) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $types = sort $types "skey" -}}
+
+  {{- $confs := slice -}}
+  {{- $confCount := 0 -}}
+  {{- range $k, $c := $confN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $confCount = add $confCount 1 -}}
+      {{- $key := strings.TrimPrefix $yp $k -}}
+      {{- $base := $key -}}{{- $variant := "" -}}
+      {{- $parts := split $key "_" -}}
+      {{- if and (eq (index $parts 0) "blackhat") (ge (len $parts) 2) -}}
+        {{- $base = "blackhat" -}}{{- $variant = index $parts 1 -}}
+      {{- end -}}
+      {{- $label := $key | humanize | title -}}
+      {{- if eq $variant "usa" -}}{{- $label = "BlackHat USA" -}}
+      {{- else if or (eq $variant "eu") (eq $variant "europe") -}}{{- $label = "BlackHat Europe" -}}
+      {{- else if eq $variant "asia" -}}{{- $label = "BlackHat Asia" -}}
+      {{- else if eq $variant "sector" -}}{{- $label = "BlackHat SecTor" -}}
+      {{- else if eq $variant "us" -}}{{- $label = "BlackHat USA" -}}{{- end -}}
+      {{- if gt $c 1 -}}{{- $confs = $confs | append (dict "key" $base "variant" $variant "label" $label "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $key)) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $confs = first 10 (sort $confs "skey") -}}
+
+  {{- $topics := slice -}}
+  {{- $focusMap := dict -}}
+  {{- range $k, $c := $focusN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $key := strings.TrimPrefix $yp $k -}}
+      {{- $focusMap = merge $focusMap (dict $key $c) -}}
+      {{- $ac := index $focusAreaConfig $key -}}
+      {{- $name := $key -}}{{- $icon := "" -}}{{- $blurb := "" -}}
+      {{- if $ac -}}{{- $name = $ac.name -}}{{- $icon = $ac.icon -}}{{- $blurb = $ac.blurb -}}{{- end -}}
+      {{- $share := 0.0 -}}
+      {{- if gt $entries 0 -}}{{- $share = div (mul $c 100.0) $entries -}}{{- end -}}
+      {{- if gt $c 1 -}}{{- $topics = $topics | append (dict "key" $key "name" $name "icon" $icon "blurb" $blurb "count" $c "share" $share "skey" (printf "%05d-%s" (sub 99999 $c) $key)) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $topics = first 10 (sort $topics "skey") -}}
+
+  {{- $tags := slice -}}
+  {{- range $k, $c := $tagN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $name := strings.TrimPrefix $yp $k -}}
+      {{- if gt $c 1 -}}{{- $tags = $tags | append (dict "tag" $name "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $name)) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $tags = first 15 (sort $tags "skey") -}}
+
+  {{- $spkInd := slice -}}
+  {{- range $k, $c := $indN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $slug := strings.TrimPrefix $yp $k -}}
+      {{- $title := $slug | humanize | title -}}
+      {{- with site.GetPage (printf "/hacker/%s" $slug) -}}{{- $title = .Title -}}{{- end -}}
+      {{- $spkInd = $spkInd | append (dict "slug" $slug "title" $title "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $slug)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $indCount := len $spkInd -}}
+  {{- $spkInd = first 10 (where (sort $spkInd "skey") "count" ">" 1) -}}
+
+  {{- $spkIntl := slice -}}
+  {{- range $k, $c := $intlN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $slug := strings.TrimPrefix $yp $k -}}
+      {{- $spkIntl = $spkIntl | append (dict "slug" $slug "title" ($slug | humanize | title) "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $slug)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $intCount := len $spkIntl -}}
+  {{- $spkIntl = first 10 (where (sort $spkIntl "skey") "count" ">" 1) -}}
+
+  {{- $newSpk := 0 -}}
+  {{- range $k, $c := $indN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $slug := strings.TrimPrefix $yp $k -}}
+      {{- if eq (index $firstYear $slug) (int $y) -}}{{- $newSpk = add $newSpk 1 -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $k, $c := $intlN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $slug := strings.TrimPrefix $yp $k -}}
+      {{- if eq (index $firstYear $slug) (int $y) -}}{{- $newSpk = add $newSpk 1 -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $tools := slice -}}
+  {{- $toolCount := 0 -}}
+  {{- range $k, $c := $toolN -}}
+    {{- if hasPrefix $k $yp -}}
+      {{- $toolCount = add $toolCount 1 -}}
+      {{- $slug := strings.TrimPrefix $yp $k -}}
+      {{- $name := $slug | humanize | title -}}
+      {{- with site.GetPage (printf "/tool/%s" $slug) -}}{{- $name = .Title -}}{{- end -}}
+      {{- if gt $c 1 -}}{{- $tools = $tools | append (dict "slug" $slug "name" $name "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $slug)) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $tools = first 10 (sort $tools "skey") -}}
+
+  {{- $books := index $yearBooks $y | default slice -}}
+
+  {{- $out = merge $out (dict $y (dict "entries" $entries "full" $full "types" $types "confcount" $confCount "confs" $confs "topics" $topics "tags" $tags "speakers_ind" $spkInd "speakers_ind_count" $indCount "speakers_intl" $spkIntl "speakers_intl_count" $intCount "tools" $tools "toolscount" $toolCount "books" $books "books_count" (len $books) "new_speakers" $newSpk "focus_map" $focusMap)) -}}
+{{- end -}}
+
+{{- /* Stage 3b: year-over-year deltas (second loop so every year exists) */ -}}
+{{- $out2 := dict -}}
+{{- range $y, $s := $out -}}
+  {{- $yoy := dict "prev_year" (sub (int $y) 1) -}}
+  {{- $prev := index $out (printf "%d" (sub (int $y) 1)) -}}
+  {{- if $prev -}}
+    {{- $delta := sub $s.entries $prev.entries -}}
+    {{- $pct := 0.0 -}}
+    {{- if gt $prev.entries 0 -}}{{- $pct = div (mul $delta 100.0) $prev.entries -}}{{- end -}}
+    {{- $deltas := dict -}}
+    {{- $risers := slice -}}
+    {{- $fallers := slice -}}
+    {{- if and (gt $prev.entries 0) (gt $s.entries 0) -}}
+      {{- range $key, $c := $s.focus_map -}}
+        {{- $pc := index $prev.focus_map $key | default 0 -}}
+        {{- if gt $pc 0 -}}
+          {{- $share := div (mul $c 100.0) $s.entries -}}
+          {{- $pshare := div (mul $pc 100.0) $prev.entries -}}
+          {{- $d := sub $share $pshare -}}
+          {{- $ac := index $focusAreaConfig $key -}}
+          {{- $name := $key -}}{{- if $ac -}}{{- $name = $ac.name -}}{{- end -}}
+          {{- $deltas = merge $deltas (dict $key (dict "delta" $d "prev_count" $pc)) -}}
+          {{- $row := dict "key" $key "name" $name "delta" $d "count" $c "prev_count" $pc -}}
+          {{- if gt $d 0.0 -}}
+            {{- $risers = $risers | append (merge $row (dict "skey" (printf "%06.2f-%s" (sub 100.0 $d) $key))) -}}
+          {{- else if lt $d 0.0 -}}
+            {{- $fallers = $fallers | append (merge $row (dict "skey" (printf "%06.2f-%s" (mul $d -1.0) $key))) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $risers = first 5 (sort $risers "skey") -}}
+    {{- $fallers = first 5 (sort $fallers "skey" "desc") -}}
+    {{- $yoy = merge $yoy (dict "prev_entries" $prev.entries "entries_delta" $delta "entries_pct" $pct "topic_deltas" $deltas "risers" $risers "fallers" $fallers) -}}
+  {{- end -}}
+  {{- $out2 = merge $out2 (dict $y (merge $s (dict "yoy" $yoy))) -}}
+{{- end -}}
+
+{{- return $out2 -}}

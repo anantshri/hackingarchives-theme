@@ -1,5 +1,5 @@
 # {{ .Title }}
-{{ with .Params.description }}
+{{ with .Description }}
 {{ . }}
 {{ end }}
 {{ .RawContent }}
@@ -37,6 +37,6 @@
 
 ## All Focus Areas
 {{ range $focusAreaPages }}
-- [{{ .Title }}]({{ .RelPermalink }}index.md){{ if .Params.description }} - {{ .Params.description }}{{ end }}
+- [{{ .Title }}]({{ .RelPermalink }}index.md){{ if .Description }} - {{ .Description }}{{ end }}
 {{ end -}}
 {{- end -}}

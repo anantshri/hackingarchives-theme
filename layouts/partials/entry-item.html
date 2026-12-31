@@ -5,7 +5,7 @@
 */}}
 <li>
     <span class="date">{{ .Date.Format "2006/01/02" }}</span>
-    <a href="/type/{{ .Params.type | urlize}}/" class="entry-type">{{ .Params.type | humanize | title }}</a> : 
+    <a href="/type/{{ .Type | urlize}}/" class="entry-type">{{ .Type | humanize | title }}</a> : 
     <a href="/conference/{{ lower .Params.conference |  urlize }}" class="entry-conference">{{ .Params.conference | humanize | title }}</a> : 
     <a href="{{ .RelPermalink }}" class="entry-title">{{ .Title | markdownify }}</a> - 
     {{ range $index, $hacker := .Params.hacker }}
