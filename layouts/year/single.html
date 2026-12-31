@@ -26,7 +26,7 @@
 {{- $nextY := "" -}}
 {{- if and (ge $cur 0) (lt (add $cur 1) (len $yearRows)) -}}{{- $prevY = printf "%d" (index $yearRows (add $cur 1)).y -}}{{- end -}}
 {{- if ge $cur 1 -}}{{- $nextY = printf "%d" (index $yearRows (sub $cur 1)).y -}}{{- end -}}
-<nav class="year-navigation" aria-label="Year navigation">
+<nav class="year-page-nav" aria-label="Year navigation">
   <span class="year-nav-prev">{{- with $prevY }}<a href="/year/{{ . }}/">&#171; {{ . }}</a>{{ end -}}</span>
   <span class="year-nav-cur">{{ $y }}</span>
   <span class="year-nav-next">{{- with $nextY }}<a href="/year/{{ . }}/">{{ . }} &#187;</a>{{ end -}}</span>
