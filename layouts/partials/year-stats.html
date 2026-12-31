@@ -58,10 +58,15 @@
 {{- end -}}
 
 {{- /* Stage 1: pre-passes — Indian-speaker set + per-slug earliest talk year */ -}}
+{{- /* Panels never count toward speaker stats (Top Speakers / new speakers), matching
+       the home-page and badge counting rules; identity classification still covers them. */ -}}
 {{- $indian := dict -}}
 {{- $firstYear := dict -}}
 {{- range where site.RegularPages "Section" "hacker" -}}
   {{- $page := . -}}
+  {{- $pgType := "" -}}
+  {{- with .Type -}}{{- $pgType = lower (strings.TrimSpace (string .)) -}}{{- end -}}
+  {{- $isPanel := eq $pgType "panel" -}}
   {{- $hRaw := .Params.hacker -}}
   {{- if and $hRaw (eq (printf "%T" $hRaw) "string") -}}{{- $hRaw = slice $hRaw -}}{{- end -}}
   {{- if $hRaw -}}
@@ -69,9 +74,11 @@
       {{- $slug := . | lower | strings.TrimSpace -}}
       {{- if $slug -}}
         {{- $indian = merge $indian (dict $slug true) -}}
-        {{- $fy := index $firstYear $slug -}}
-        {{- if or (not $fy) (lt $page.Date.Year $fy) -}}
-          {{- $firstYear = merge $firstYear (dict $slug $page.Date.Year) -}}
+        {{- if not $isPanel -}}
+          {{- $fy := index $firstYear $slug -}}
+          {{- if or (not $fy) (lt $page.Date.Year $fy) -}}
+            {{- $firstYear = merge $firstYear (dict $slug $page.Date.Year) -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
@@ -79,7 +86,7 @@
   {{- /* first-year tracking also covers morehackers-only slugs, so "new speakers" counts every speaker */ -}}
   {{- $mRaw := .Params.morehackers -}}
   {{- if and $mRaw (eq (printf "%T" $mRaw) "string") -}}{{- $mRaw = slice $mRaw -}}{{- end -}}
-  {{- if $mRaw -}}
+  {{- if and $mRaw (not $isPanel) -}}
     {{- range $mRaw -}}
       {{- $slug := . | lower | strings.TrimSpace -}}
       {{- if $slug -}}
@@ -111,12 +118,12 @@
       {{- if not (in $yearList $y) -}}{{- $yearList = $yearList | append $y -}}{{- end -}}
       {{- $entryN = merge $entryN (dict $y (add (index $entryN $y | default 0) 1)) -}}
 
-      {{- with .Type -}}
-        {{- $t := lower (strings.TrimSpace (string .)) -}}
-        {{- if $t -}}
-          {{- $k := printf "%s|%s" $y $t -}}
-          {{- $typeN = merge $typeN (dict $k (add (index $typeN $k | default 0) 1)) -}}
-        {{- end -}}
+      {{- $pgType := "" -}}
+      {{- with .Type -}}{{- $pgType = lower (strings.TrimSpace (string .)) -}}{{- end -}}
+      {{- $isPanel := eq $pgType "panel" -}}
+      {{- with $pgType -}}
+        {{- $k := printf "%s|%s" $y . -}}
+        {{- $typeN = merge $typeN (dict $k (add (index $typeN $k | default 0) 1)) -}}
       {{- end -}}
 
       {{- with .Params.conference -}}
@@ -178,6 +185,7 @@
       {{- /* Speaker classification (per talk): a slug counts as Indian only from hacker:
              occurrences; a morehackers: occurrence counts as international only when the slug
              is not globally Indian (its Indian count comes from its own hacker: talk). */ -}}
+      {{- if not $isPanel -}}
       {{- $slugs := slice -}}
       {{- $hset := dict -}}
       {{- $hRaw := .Params.hacker -}}
@@ -194,6 +202,7 @@
           {{- $k := printf "%s|%s" $y . -}}
           {{- $intlN = merge $intlN (dict $k (add (index $intlN $k | default 0) 1)) -}}
         {{- end -}}
+      {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- else if eq .Section "book" -}}
