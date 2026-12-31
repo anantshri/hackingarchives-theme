@@ -6,9 +6,9 @@
 		"nowrapper" : true
 	},
 	{
-		"pattern" : "slideshare.net",
+		"pattern" : "(?i)slideshare\\.net",
 		"embed" : "https://www.slideshare.net/slideshow/embed_code/",
-		"idregex" : "^.*slideshare\\.net/slideshow/[^/]+/([0-9]+)/?.*$",
+		"idregex" : "(?i)^.*slideshare\\.net/slideshow/[^/]+/([0-9]+)/?.*$",
 		"idreplace" : "$1",
 		"title" : "Slideshare presentation"
 	},
