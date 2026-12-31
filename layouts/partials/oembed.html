@@ -6,45 +6,65 @@
 {{ $embedURL := urls.Parse $url }}
 {{ $matched := 0 }}
 {{ $data := dict }}
-{{- range hugo.Data.oembed }}
-  {{- if le 1 ( findRE .pattern $embedURL.Host | len ) }}
-    {{ $matched = 1 }}
-    <!-- these below two variables to defined here otherwise cant access them inside with context -->
-    {{ $nowrapper := .nowrapper | default false }}
-    {{ $autoheight := .autoheight | default false }}
-    {{- $jsonUrl := printf "%s?format=json&url=%s" .endpoint $url }}
-    {{ with try (resources.GetRemote $jsonUrl) }}
-      {{ with .Err }}
-        {{ warnf "Error on %q : %s " $jsonUrl . }}
-        <br /><b>URL : </b>
-        <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
-      {{ else }}
-        {{ with try ( .Value | transform.Unmarshal) }}
-          {{ with .Err }}
-            {{ warnf " Errorize %s " . }}
-          {{ else }}
-            {{ $data = .Value }}
+{{ if (findRE "slideshare\\.net" $embedURL.Host) }}
+  {{/* Slideshare's oEmbed API v2 (https://www.slideshare.net/api/oembed/2) has been returning 404 since the Scribd migration,
+       so the API-based embed path renders nothing. Build the embed directly instead: embed_code/<numeric-id> redirects to
+       the iframe-able embed_code/key/<key> page. */}}
+  {{ $matched = 1 }}
+  {{ $slideshow := findRE "slideshow/[^/]+/[0-9]+" $url }}
+  {{ if $slideshow }}
+    {{ $idMatch := findRE "[0-9]+" (index $slideshow 0) }}
+    {{ $id := index $idMatch (sub (len $idMatch) 1) }}
+    <div style="position: relative; padding-bottom: 55.25%; height: 0; overflow: hidden;">
+      <iframe loading='lazy' style='position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;' src="https://www.slideshare.net/slideshow/embed_code/{{ $id }}" frameborder="0" allowfullscreen title="Slideshare presentation"></iframe>
+    </div>
+  {{ else }}
+    <br /><b>URL : </b>
+    <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
+  {{ end }}
+{{ else }}
+  {{- range hugo.Data.oembed }}
+    {{- if le 1 ( findRE .pattern $embedURL.Host | len ) }}
+      {{ $matched = 1 }}
+      <!-- these below two variables to defined here otherwise cant access them inside with context -->
+      {{ $nowrapper := .nowrapper | default false }}
+      {{ $autoheight := .autoheight | default false }}
+      {{- $jsonUrl := printf "%s?format=json&url=%s" .endpoint $url }}
+      {{ with try (resources.GetRemote $jsonUrl) }}
+        {{ with .Err }}
+          {{ warnf "Error on %q : %s " $jsonUrl . }}
+          <br /><b>URL : </b>
+          <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
+        {{ else }}
+          {{ with try ( .Value | transform.Unmarshal) }}
+            {{ with .Err }}
+              {{ warnf " Errorize %s " . }}
+              <br /><b>URL : </b>
+              <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
+            {{ else }}
+              {{ $data = .Value }}
+            {{ end }}
           {{ end }}
         {{ end }}
+      {{ else }}
+        {{ warnf "Unable to get remote resource %q" $jsonUrl }}
+          <br /><b>URL : </b>
+          <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
       {{ end }}
-    {{ else }}
-      {{ warnf "Unable to get remote resource %q" $jsonUrl }}
-        <br /><b>URL : </b>
-        <a href="{{ $url }}" target="_blank" rel="noreferrer noopener nofollow">{{ $url }}</a>
-    {{ end }}
-    {{- with $data }}
-      {{ $frame := printf "title='%s' " .title | printf "%s%s" $frame_prop }}
-      {{ $out := replace .html "iframe " $frame | safeHTML }}
-      {{if $nowrapper }}
+      {{- with $data }}
+        {{ $frame := printf "title='%s' " .title | printf "%s%s" $frame_prop }}
+        {{ $out := replace .html "iframe " $frame | safeHTML }}
+        {{if $nowrapper }}
+          {{ $out }}
+        {{else}}
+          {{ if $autoheight }}
+            <div style="position: relative; padding-bottom: {{ .height }}px; height: 0; overflow: hidden;">
+          {{ else }}
+            <div style="position: relative; padding-bottom: 55.25%; height: 0; overflow: hidden;">
+          {{ end }}
         {{ $out }}
-      {{else}}
-        {{ if $autoheight }}
-          <div style="position: relative; padding-bottom: {{ .height }}px; height: 0; overflow: hidden;">
-        {{ else }}
-          <div style="position: relative; padding-bottom: 55.25%; height: 0; overflow: hidden;">
+        </div>
         {{ end }}
-      {{ $out }}
-      </div>
       {{ end }}
     {{ end }}
   {{ end }}
