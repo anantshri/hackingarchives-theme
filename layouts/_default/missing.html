@@ -179,7 +179,7 @@
   {{ if $conf_allowed }}
   {{ $isimportant := "N" }}
   {{ $whatismissing := ""}}
-  {{ $isPanel := eq (.Params.type | default "" | lower | strings.TrimSpace) "panel" }}
+  {{ $isPanel := eq (.Type | default "" | lower | strings.TrimSpace) "panel" }}
 
   {{ if not $isPanel }}
     {{ if (not .Params.presentation) }}

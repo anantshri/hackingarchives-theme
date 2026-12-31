@@ -2,7 +2,7 @@
   [module.hugoVersion]
     extended = true
     min = "0.80.0"
-    max = "0.170.0"
+    max = "0.173.2" 
 
 # Output format for the per-hacker embeddable SVG badge.
 # To enable on a site, add "SVG" to [outputs] term in the site config, e.g.:

@@ -53,7 +53,7 @@
   {{- end -}}
 
   <!-- Session Type Count (normalize to lowercase, merge "tool demo" → "tooldemo") -->
-  {{- $category := .Params.type -}}
+  {{- $category := .Type -}}
   {{- if $category -}}
     {{- $normalizedType := $category | lower | strings.TrimSpace -}}
     {{- if eq $normalizedType "tool demo" -}}

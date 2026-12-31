@@ -26,7 +26,7 @@
 {{- end -}}
 
 {{- range $pages -}}
-  {{- $normalizedType := .Params.type | default "talk" | lower | strings.TrimSpace -}}
+  {{- $normalizedType := .Type | default "talk" | lower | strings.TrimSpace -}}
   {{- if eq $normalizedType "tool demo" -}}
     {{- $normalizedType = "tooldemo" -}}
   {{- end -}}

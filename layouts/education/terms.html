@@ -8,7 +8,7 @@
         {{ $smallestFontSize := 1.5 }}
         {{ $fontSpread := sub $largestFontSize $smallestFontSize }}
         {{ $max := add (len (index $.Site.Taxonomies.education.ByCount 0).Pages) 1 }}
-        {{ $min := len (index $.Site.Taxonomies.education.ByCount.Reverse 0).Pages }}
+        {{ $min := len (index (collections.Reverse $.Site.Taxonomies.education.ByCount) 0).Pages }}
         {{ $spread := sub $max $min }}
         {{ $fontStep := div $fontSpread $spread }}
 

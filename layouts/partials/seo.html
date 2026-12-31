@@ -19,7 +19,7 @@
   {{- /* Generate contextual descriptions based on content type */ -}}
   {{- if .IsPage -}}
     {{- /* Single content pages (talks, books, awards, etc.) */ -}}
-    {{- $entryType := .Params.type | default "" | lower -}}
+    {{- $entryType := .Type | default "" | lower -}}
 
     {{- if eq $entryType "book" -}}
       {{- /* Book pages */ -}}
@@ -160,7 +160,7 @@
     {{- end -}}
 
   {{- else if .IsPage -}}
-    {{- $entryType := .Params.type | default "" | lower -}}
+    {{- $entryType := .Type | default "" | lower -}}
 
     {{- if eq $entryType "book" -}}
       {{- /* Book: use cover image from assets or imageUrl frontmatter */ -}}

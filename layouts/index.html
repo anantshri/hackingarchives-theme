@@ -8,7 +8,7 @@
 <!-- Primary entries: exclude panel type -->
 {{- $primaryEntries := 0 -}}
 {{- range where .Site.RegularPages "Section" "!=" "" -}}
-  {{- $t := .Params.type | default "" | lower | strings.TrimSpace -}}
+  {{- $t := .Type | default "" | lower | strings.TrimSpace -}}
   {{- if ne $t "panel" -}}
     {{- $primaryEntries = add $primaryEntries 1 -}}
   {{- end -}}
@@ -19,7 +19,7 @@
 {{- range $name, $taxonomy := $.Site.Taxonomies.hacker -}}
   {{- $primaryCount := 0 -}}
   {{- range $taxonomy.Pages -}}
-    {{- $t := .Params.type | default "" | lower | strings.TrimSpace -}}
+    {{- $t := .Type | default "" | lower | strings.TrimSpace -}}
     {{- if ne $t "panel" -}}
       {{- $primaryCount = add $primaryCount 1 -}}
     {{- end -}}

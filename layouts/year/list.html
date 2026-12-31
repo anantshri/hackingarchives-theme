@@ -1,0 +1,40 @@
+{{ partial "header.html" . }}
+
+{{- $stats := partialCached "year-stats.html" . "all-years-v1" -}}
+
+<h1>{{ .Title }}</h1>
+
+<div class="confcontent">
+  {{ .Content }}
+</div>
+
+{{- $yearRows := slice -}}
+{{- range $yy, $v := $stats -}}{{- $yearRows = $yearRows | append (dict "y" (int $yy)) -}}{{- end -}}
+{{- $yearRows = sort $yearRows "y" "desc" -}}
+
+<section class="year-section year-index">
+  <div class="info-box-table">
+    <table>
+      <thead>
+        <tr><th>Year</th><th class="num">Talks</th><th class="num">Books</th><th class="num">Indian Speakers</th><th>Top Topic</th></tr>
+      </thead>
+      <tbody>
+        {{- range $r := $yearRows -}}
+          {{- $yy := printf "%d" $r.y -}}
+          {{- $s := index $stats $yy -}}
+          {{- $tt := "" -}}
+          {{- with $s.topics -}}{{- if gt (len .) 0 -}}{{- $tt = index . 0 -}}{{- end -}}{{- end -}}
+          <tr>
+            <td><a href="/year/{{ $yy }}/">{{ $yy }}</a></td>
+            <td class="num">{{ $s.entries }}</td>
+            <td class="num">{{ $s.books_count }}</td>
+            <td class="num">{{ $s.speakers_ind_count }}</td>
+            <td>{{ with $tt }}<a href="/focus/{{ .key }}/">{{ .name }}</a> ({{ .count }}){{ end }}</td>
+          </tr>
+        {{- end -}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{ partial "footer.html" . }}

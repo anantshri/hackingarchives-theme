@@ -58,7 +58,7 @@
                     <div class="timeline-item">
                         <div class="timeline-date">{{ .Date.Format "2006/01/02" }}</div>
                         <div class="timeline-content">
-                            <span class="badge">{{ .Params.type | humanize | title }}</span>
+                            <span class="badge">{{ .Type | humanize | title }}</span>
                             <a href="/conference/{{ lower .Params.conference | urlize }}">{{ .Params.conference | humanize | title }}</a>:
                             <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                             {{ range .Params.hacker }}
@@ -85,7 +85,7 @@
                     {{ range .Pages }}
                         <li>
                             <span class="timeline-simple-date">{{ .Date.Format "Jan 02" }}</span>
-                            <span class="timeline-simple-type">{{ .Params.type | humanize }}</span>
+                            <span class="timeline-simple-type">{{ .Type | humanize }}</span>
                             <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                             <span class="timeline-simple-meta">
                                 @ {{ .Params.conference | humanize | title }}
@@ -110,7 +110,7 @@
                 {{ range .Pages }}
                     <div class="timeline-card">
                         <div class="timeline-card-header">
-                            <span class="timeline-card-type">{{ .Params.type | humanize | title }}</span>
+                            <span class="timeline-card-type">{{ .Type | humanize | title }}</span>
                             <span class="timeline-card-date">{{ .Date.Format "Jan 2006" }}</span>
                         </div>
                         <h3 class="timeline-card-title">
@@ -152,7 +152,7 @@
                     {{ range $samplePages }}
                         <tr>
                             <td>{{ .Date.Format "2006-01-02" }}</td>
-                            <td><span class="badge badge-sm">{{ .Params.type | humanize }}</span></td>
+                            <td><span class="badge badge-sm">{{ .Type | humanize }}</span></td>
                             <td><a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a></td>
                             <td>{{ .Params.conference | humanize | title }}</td>
                             <td>
@@ -179,7 +179,7 @@
                         <div class="timeline-horizontal-marker"></div>
                         <div class="timeline-horizontal-date">{{ .Date.Format "Jan '06" }}</div>
                         <div class="timeline-horizontal-content">
-                            <div class="timeline-horizontal-type">{{ .Params.type | humanize }}</div>
+                            <div class="timeline-horizontal-type">{{ .Type | humanize }}</div>
                             <a href="{{ .RelPermalink }}" class="timeline-horizontal-title">{{ .Title | markdownify | truncate 50 }}</a>
                         </div>
                     </div>
@@ -202,7 +202,7 @@
                     <div class="timeline-minimal-item">
                         <code class="timeline-minimal-date">{{ .Date.Format "01/02" }}</code>
                         <span class="timeline-minimal-separator">---</span>
-                        <span class="timeline-minimal-type">[{{ .Params.type | upper | truncate 4 "" }}]</span>
+                        <span class="timeline-minimal-type">[{{ .Type | upper | truncate 4 "" }}]</span>
                         <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                         <span class="timeline-minimal-conf">// {{ .Params.conference | upper }}</span>
                     </div>
