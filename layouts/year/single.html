@@ -185,21 +185,18 @@
   {{- if gt (len $s.books) 0 -}}
   <section class="year-section">
     <h2>Books published in {{ $y }}</h2>
-    {{- /* Row plan: <=12 books -> 2 balanced rows (equal when even); >12 -> ceil(n/6)
-           rows sized ceil(n/rows) so no row exceeds 6 covers */ -}}
+    {{- /* One uniform grid: rows = ceil(n/6) at desktop, columns = ceil(n/rows)
+           (capped at 6) so every line has the same count; responsive breakpoints
+           then reflow the whole set together (no per-row ragged wrapping) */ -}}
     {{- $books := $s.books -}}
     {{- $n := len $books -}}
-    {{- $rows := 1 -}}
-    {{- if gt $n 6 -}}{{- $rows = 2 -}}{{- end -}}
-    {{- if gt $n 12 -}}{{- $rows = div (add $n 5) 6 -}}{{- end -}}
-    {{- $full := div $n $rows -}}
-    {{- $extra := mod $n $rows -}}
-    {{- $offset := 0 -}}
-    {{- range $r := seq 0 (sub $rows 1) -}}
-      {{- $take := $full -}}{{- if lt $r $extra -}}{{- $take = add $take 1 -}}{{- end -}}
-      {{- if gt $take 0 -}}
-      <div class="year-books-grid cols-{{ $take }}">
-        {{- range first $take (after $offset $books) -}}
+    {{- $rows := div (add $n 5) 6 -}}
+    {{- if lt $rows 1 -}}{{- $rows = 1 -}}{{- end -}}
+    {{- $cols := div (add $n (sub $rows 1)) $rows -}}
+    {{- if lt $cols 1 -}}{{- $cols = 1 -}}{{- end -}}
+    {{- if gt $cols 6 -}}{{- $cols = 6 -}}{{- end -}}
+    <div class="year-books-grid cols-{{ $cols }}">
+      {{- range $books -}}
         {{- $isbn := urlize .Params.print_isbn13 -}}
         {{- $cover := "" -}}
         {{- with try (resources.GetMatch (printf "/book/%s.*" $isbn)) -}}
@@ -217,11 +214,8 @@
             <span class="year-book-title">{{ .Title }}</span>
           </a>
         </div>
-        {{- end -}}
-      </div>
-      {{- $offset = add $offset $take -}}
       {{- end -}}
-    {{- end -}}
+    </div>
   </section>
   {{- end -}}
 
