@@ -130,7 +130,7 @@
         {{- $c := . | lower | strings.TrimSpace -}}
         {{- if eq $c "blackhat" -}}
           {{- $parts := split $pg.File.ContentBaseName "_" -}}
-          {{- if and (ge (len $parts) 2) (in (slice "usa" "us" "eu" "europe" "asia" "sector") (index $parts 1)) -}}
+          {{- if and (ge (len $parts) 2) (in (slice "usa" "us" "eu" "europe" "asia" "sector" "india") (index $parts 1)) -}}
             {{- $c = printf "%s_%s" $c (index $parts 1) -}}
           {{- end -}}
         {{- end -}}
@@ -257,6 +257,7 @@
       {{- else if eq $variant "asia" -}}{{- $label = "BlackHat Asia" -}}
       {{- else if eq $variant "sector" -}}{{- $label = "BlackHat SecTor" -}}
       {{- else if eq $variant "us" -}}{{- $label = "BlackHat USA" -}}
+      {{- else if eq $variant "india" -}}{{- $label = "BlackHat India" -}}
       {{- end -}}
       {{- if gt $c 1 -}}{{- $confs = $confs | append (dict "key" $base "variant" $variant "label" $label "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $key)) -}}{{- end -}}
     {{- end -}}

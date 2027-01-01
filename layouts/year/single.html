@@ -62,6 +62,9 @@
     <div class="stat-card"><div class="stat-card-number">{{ $s.toolscount }}</div><div class="stat-card-label">Tools Demoed</div></div>
     <div class="stat-card"><div class="stat-card-number">{{ $s.books_count }}</div><div class="stat-card-label">Books</div></div>
   </div>
+  {{- with $s.yoy -}}{{- if isset . "prev_entries" -}}
+  <p class="year-yoy-line">{{ $s.entries }} talks vs {{ .prev_entries }} in {{ .prev_year }} ({{ printf "%+.1f%%" .entries_pct }}), {{ $s.new_speakers }} speakers appeared for the first time.</p>
+  {{- end -}}{{- end -}}
   {{- end -}}
 
   {{ .Content }}
@@ -69,10 +72,12 @@
   {{- if and $yearOk $s -}}
   {{- if $s.full -}}
 
-  {{/* Top topics: ranked focus areas with share + YoY delta */}}
+  {{/* Most active topics: ranked focus areas with share + YoY delta (not an official ranking) */}}
   {{- if gt (len $s.topics) 0 -}}
   <section class="year-section">
-    <h2>Top Topics of {{ $y }}</h2>
+    <hr>
+    <h2>Most Active Topics of {{ $y }} <sub>(Topic share movements (▲/▼) are shown in comparison to previous year)</sub></h2>
+    <hr>
     <div class="year-topics-grid">
       {{- range $i, $t := $s.topics -}}
       <div class="year-topic-card">
@@ -85,72 +90,45 @@
   </section>
   {{- end -}}
 
-  {{/* Year over year */}}
-  {{- with $s.yoy -}}{{- if isset . "prev_entries" -}}
-  <section class="year-section">
-    <h2>{{ $y }} vs {{ .prev_year }}</h2>
-    <p>
-      {{ $s.entries }} talks vs {{ .prev_entries }} in {{ .prev_year }} ({{ printf "%+.1f%%" .entries_pct }}),
-      {{ $s.new_speakers }} speakers appeared for the first time.
-    </p>
-    {{- if or (gt (len .risers) 0) (gt (len .fallers) 0) -}}
-    <div class="info-box-table">
-      <table>
-        {{- if gt (len .risers) 0 -}}
-        <tr><th>Gaining ground</th><td><div class="focus-area-chips">
-          {{- range .risers -}}<a href="/focus/{{ .key }}/" class="focus-chip">{{ .name }} <span class="focus-chip-count">+{{ printf "%.1f pp" .delta }}</span></a>{{- end -}}
-        </div></td></tr>
-        {{- end -}}
-        {{- if gt (len .fallers) 0 -}}
-        <tr><th>Losing ground</th><td><div class="focus-area-chips">
-          {{- range .fallers -}}<a href="/focus/{{ .key }}/" class="focus-chip">{{ .name }} <span class="focus-chip-count">{{ printf "%.1f pp" .delta }}</span></a>{{- end -}}
-        </div></td></tr>
-        {{- end -}}
-      </table>
-    </div>
-    {{- end -}}
-  </section>
-  {{- end -}}{{- end -}}
+  {{/* Year over year: one-line summary lives under the stats strip above */}}
 
-  {{/* Top speakers (Indian; international co-speakers appear inline on entries) */}}
+  {{/* Most active speakers (Indian; international co-speakers appear inline on entries) */}}
   {{- if gt (len $s.speakers_ind) 0 -}}
   <section class="year-section">
-    <h2>Top Speakers of {{ $y }}</h2>
-    <div class="info-box-table">
-      <table>
-        <tr><th>Indian Speakers</th><td><div class="collaborators-with-photos">
-          {{- range $s.speakers_ind -}}
-            {{- $speakerSlug := .slug -}}
-            {{- $photopath := "" -}}
-            {{- range $ext := slice ".jpg" ".png" ".jpeg" ".jfif" ".svg" -}}
-              {{- with resources.Get (path.Join "hacker" (printf "%s%s" $speakerSlug $ext)) -}}
-                {{- $img := . -}}
-                {{- if ne $ext ".svg" -}}
-                  {{- with try (.Resize "48x48 q100") -}}
-                    {{- if not .Err -}}
-                      {{- $img = .Value -}}
-                    {{- end -}}
-                  {{- end -}}
+    <hr>
+    <h2>Most Active Speakers of {{ $y }}</h2>
+    <hr>
+    <div class="focus-area-chips">
+      {{- range $s.speakers_ind -}}
+        {{- $speakerSlug := .slug -}}
+        {{- $speakerTitle := .title -}}
+        {{- $photopath := "" -}}
+        {{- range $ext := slice ".jpg" ".png" ".jpeg" ".jfif" ".svg" -}}
+          {{- with resources.Get (path.Join "hacker" (printf "%s%s" $speakerSlug $ext)) -}}
+            {{- $img := . -}}
+            {{- if ne $ext ".svg" -}}
+              {{- with try (.Resize "48x48 q100") -}}
+                {{- if not .Err -}}
+                  {{- $img = .Value -}}
                 {{- end -}}
-                {{- $photopath = $img.RelPermalink -}}
-                {{- break -}}
               {{- end -}}
             {{- end -}}
-            <a href="/hacker/{{ .slug }}/" class="collaborator-link">
-              {{- if $photopath -}}<img src="{{ $photopath }}" alt="{{ .title }}" class="collaborator-photo" width="24" height="24" loading="lazy">{{- end -}}
-              <span>{{ .title }} ({{ .count }})</span>
-            </a>
+            {{- $photopath = $img.RelPermalink -}}
+            {{- break -}}
           {{- end -}}
-        </div></td></tr>
-      </table>
+        {{- end -}}
+        <a href="/hacker/{{ $speakerSlug }}/" class="focus-chip">{{ with $photopath }}<img src="{{ . }}" alt="{{ $speakerTitle }}" class="chip-logo" loading="lazy">{{ end }}{{ $speakerTitle }} <span class="focus-chip-count">{{ .count }}</span></a>
+      {{- end -}}
     </div>
   </section>
   {{- end -}}
 
-  {{/* Top conferences with logos */}}
+  {{/* Most participated conferences with logos */}}
   {{- if gt (len $s.confs) 0 -}}
   <section class="year-section">
-    <h2>Top Conferences of {{ $y }}</h2>
+    <hr>
+    <h2>Most Participated Conferences of {{ $y }}</h2>
+    <hr>
     <div class="focus-area-chips">
       {{- range $s.confs -}}
         {{- $ckey := .key -}}
@@ -167,10 +145,12 @@
   </section>
   {{- end -}}
 
-  {{/* Top tools with logos */}}
+  {{/* Most presented tools with logos */}}
   {{- if gt (len $s.tools) 0 -}}
   <section class="year-section">
-    <h2>Top Tools of {{ $y }}</h2>
+    <hr>
+    <h2>Most Presented Tools in {{ $y }}</h2>
+    <hr>
     <div class="focus-area-chips">
       {{- range $s.tools -}}
         {{- $tslug := .slug -}}
@@ -190,24 +170,14 @@
   {{/* Most-used tags (secondary view) */}}
   {{- if gt (len $s.tags) 0 -}}
   <section class="year-section">
+    <hr>
     <h2>Most-used Tags in {{ $y }}</h2>
+    <hr>
     <div class="focus-area-chips">
       {{- range $s.tags -}}<a href="/tag/{{ .tag }}/" class="focus-chip">#{{ .tag }} <span class="focus-chip-count">{{ .count }}</span></a>{{- end -}}
     </div>
   </section>
   {{- end -}}
-
-  {{/* Methodology */}}
-  <section class="year-section year-methodology">
-    <h2>How we counted</h2>
-    <small>
-      Years are derived from each entry's date &mdash; no separate year field is used. Speaker counts are per
-      distinct talk; a slug counts as Indian if it appears in any <code>hacker</code> field, otherwise it is
-      listed as an international co-speaker. Topics roll raw tags up into focus areas; a talk is counted once
-      per focus area, so topic shares can add up to more than 100%. Tag density varies between years, which
-      affects share comparisons.
-    </small>
-  </section>
 
   {{- end -}}{{- /* end $s.full */ -}}
 

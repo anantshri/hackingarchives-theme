@@ -5703,3 +5703,243 @@ a.helpwanted-btn {
 .supporters-empty a {
   color: var(--color-link);
 }
+
+/* ========================================
+   Per-Hacker Badge Embed (hacker profile pages)
+   Collapsible "show it off" section: the summary always shows the default
+   badge; expanding reveals all 6 styles with HTML/Markdown copy-paste
+   snippets. Works without JavaScript (readonly inputs + CSS-only radio
+   tabs); copy buttons appear when JS is available (html.has-js).
+   ======================================== */
+.badge-embed {
+  margin: var(--spacing-2xl) 0;
+}
+
+.badge-embed-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 0.15s ease;
+}
+
+.badge-embed-summary:hover {
+  border-color: var(--color-accent);
+}
+
+.badge-embed-summary::-webkit-details-marker {
+  display: none;
+}
+
+.badge-embed-summary::marker {
+  content: "";
+}
+
+.badge-embed[open] .badge-embed-summary {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-bottom-color: transparent;
+}
+
+.badge-embed-img {
+  height: 20px;
+  width: auto;
+}
+
+.badge-embed-title {
+  font-weight: 600;
+}
+
+.badge-embed-hint {
+  color: var(--color-text-light);
+  font-size: 0.85rem;
+}
+
+.badge-embed .badge-embed-hint-close {
+  display: none;
+}
+
+.badge-embed[open] .badge-embed-hint-open {
+  display: none;
+}
+
+.badge-embed[open] .badge-embed-hint-close {
+  display: inline;
+}
+
+.badge-embed-body {
+  padding: var(--spacing-lg);
+  background: var(--color-background-alt);
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.badge-embed-lede {
+  margin-top: 0;
+  color: var(--color-text-light);
+  font-size: 0.92rem;
+}
+
+.badge-embed-note {
+  margin-bottom: 0;
+  color: var(--color-text-light);
+  font-size: 0.85rem;
+}
+
+.badge-embed-note a {
+  word-break: break-all;
+}
+
+/* Format tabs: CSS-only radio toggle between HTML and Markdown snippets */
+.badge-embed-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.badge-embed-fmt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.badge-embed-fmt-label {
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card-bg);
+  color: var(--color-text-light);
+  cursor: pointer;
+  user-select: none;
+}
+
+#badge-fmt-html:checked ~ .badge-embed-tabs label[for="badge-fmt-html"],
+#badge-fmt-md:checked ~ .badge-embed-tabs label[for="badge-fmt-md"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.badge-embed-fmt-label:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+#badge-fmt-html:focus-visible ~ .badge-embed-tabs label[for="badge-fmt-html"],
+#badge-fmt-md:focus-visible ~ .badge-embed-tabs label[for="badge-fmt-md"] {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.badge-embed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-md);
+}
+
+.badge-embed-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.badge-embed-preview {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.badge-embed-style {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-light);
+}
+
+.badge-embed-code {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-xs);
+}
+
+/* Markdown snippets start hidden; the radio tabs flip visibility */
+.badge-embed .badge-embed-code.is-md {
+  display: none;
+}
+
+#badge-fmt-md:checked ~ .badge-embed-grid .badge-embed-code.is-html {
+  display: none;
+}
+
+#badge-fmt-md:checked ~ .badge-embed-grid .badge-embed-code.is-md {
+  display: flex;
+}
+
+.badge-embed-code input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--color-text-light);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.badge-embed-code input:focus {
+  outline: 2px solid var(--color-link);
+  outline-offset: 1px;
+}
+
+/* Copy buttons are progressive enhancement only (hidden without JS) */
+.badge-copy {
+  display: none;
+}
+
+html.has-js .badge-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  color: var(--color-text);
+  background: var(--color-background-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+html.has-js .badge-copy:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+html.has-js .badge-copy.copied {
+  color: var(--color-text);
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+@media (max-width: 640px) {
+  .badge-embed-summary,
+  .badge-embed-body {
+    padding: var(--spacing-md);
+  }
+}
