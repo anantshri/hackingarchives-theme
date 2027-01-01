@@ -241,7 +241,7 @@
         
         {{- if and $showConference $page.Params.conference -}}
             <span class="timeline-sep">-</span>
-            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ $page.Params.conference | humanize | title }}</a>{{- if $page.Params.subconference -}}<span class="timeline-subconf">({{ $page.Params.subconference | humanize | title }})</span>{{- else if and (eq (lower $page.Params.conference) "blackhat") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(Arsenal)</span>{{- else if and (eq (lower $page.Params.conference) "defcon") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(DemoLabs)</span>{{- end -}}
+            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ partial "conference-label.html" $page.Params.conference }}</a>{{- if $page.Params.subconference -}}<span class="timeline-subconf">({{ $page.Params.subconference | humanize | title }})</span>{{- else if and (eq (lower $page.Params.conference) "blackhat") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(Arsenal)</span>{{- else if and (eq (lower $page.Params.conference) "defcon") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(DemoLabs)</span>{{- end -}}
         {{- end -}}
         
         {{- if and $showType $page.Type -}}
@@ -308,7 +308,7 @@
             {{- end -}}
             
             {{- if and $showConference $page.Params.conference -}}
-                <a href="/conference/{{ lower $page.Params.conference | urlize }}">{{ $page.Params.conference | humanize | title }}</a>{{ partial "subconference.html" $page }} :{{" "}}
+                <a href="/conference/{{ lower $page.Params.conference | urlize }}">{{ partial "conference-label.html" $page.Params.conference }}</a>{{ partial "subconference.html" $page }} :{{" "}}
             {{- end -}}
             
             {{- if $page.Params.Publisher -}}
@@ -347,7 +347,7 @@
         </h3>
         {{- if and $showConference $page.Params.conference -}}
             <div class="timeline-card-meta">
-                {{ $page.Params.conference | humanize | title }}
+                {{ partial "conference-label.html" $page.Params.conference }}
             </div>
         {{- end -}}
         {{- if $showHackers -}}
@@ -384,7 +384,7 @@
             <td class="col-type"><span class="badge badge-sm">{{ $page.Type | humanize }}</span></td>
         {{- end -}}
         {{- if $showConference -}}
-            <td class="col-conf"><a href="/conference/{{ lower $page.Params.conference | urlize }}">{{ $page.Params.conference | humanize | title }}</a></td>
+            <td class="col-conf"><a href="/conference/{{ lower $page.Params.conference | urlize }}">{{ partial "conference-label.html" $page.Params.conference }}</a></td>
         {{- end -}}
         <td class="col-title">
             <a href="{{ $page.RelPermalink }}">{{ $page.Title | markdownify }}</a>

@@ -284,6 +284,9 @@
     {{ end }}
 </div>
 
+<!-- Badge embed: copy-paste snippets for the per-hacker SVG badges -->
+{{ partial "hacker-badge-embed.html" . }}
+
 <!-- Tools, Collaborators, Topics -->
 {{ partial "infobox-view.html" (dict "Tools" $uniqueTools "Conferences" $uniqueConferences "Collaborators" $commonCollaborators "Topics" $commonTags "Style" "table") }}
 

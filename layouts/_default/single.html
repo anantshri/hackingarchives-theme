@@ -43,7 +43,7 @@
         {{ end }}
       {{ end }}
       {{ if (gt .Date 0) }} on {{ .Date.Format "02 Jan 2006" }}{{ end }}
-      {{ if .Params.conference }} @ <a href="/conference/{{ .Params.conference | urlize }}">{{ .Params.conference | humanize | title }}</a>{{ end }} 
+      {{ if .Params.conference }} @ <a href="/conference/{{ .Params.conference | urlize }}">{{ partial "conference-label.html" .Params.conference }}</a>{{ end }} 
       {{ partial "subconference.html" . }}
     </div>
     {{ end }}

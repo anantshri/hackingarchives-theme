@@ -17,7 +17,7 @@
     <img class="confphoto no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" src="{{ $photopath }}" alt="{{ .Title }} logo">
   {{ end }}
   <div class="confcontainer">
-    <h2><b>{{ .Title | markdownify | humanize | title }}</b></h2>
+    <h2><b>{{ .Title | markdownify }}</b></h2>
 
       <p>  
 {{ partial "social.html" . }}

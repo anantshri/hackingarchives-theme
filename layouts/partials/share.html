@@ -46,7 +46,7 @@
       {{- $hackerNames = $hackerNames | append (. | humanize | title) -}}
     {{- end -}}
     {{- $speakers := delimit $hackerNames " & " -}}
-    {{- $conf := .Params.conference | humanize | title -}}
+    {{- $conf := partial "conference-label.html" .Params.conference -}}
     {{- $shareText = printf "\"%s\" by %s at %s — worth your time if you're into security." .Title $speakers $conf -}}
   {{- else if eq .Section "hacker" -}}
     {{/* Hacker profile page */}}

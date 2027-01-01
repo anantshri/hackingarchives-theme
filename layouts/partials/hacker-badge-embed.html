@@ -1,0 +1,133 @@
+{{/*
+  Hacker Badge Embed — "show off your badge" section for the hacker profile
+  term page (layouts/hacker/list.html).
+
+  Context: the hacker term page (same context the badge layouts pass to
+  hacker-badge-counts.svg).
+
+  Renders one collapsible <details> section:
+    - summary row always shows the default badge preview (awareness even
+      when collapsed),
+    - expanding reveals all 6 badge styles (2 content types x 3 looks) with
+      copy-paste embed snippets in HTML and Markdown formats,
+    - format switching is CSS-only (radio tabs, no JavaScript, matching the
+      theme's checkbox-hack conventions),
+    - snippets live in readonly inputs so they can be selected and copied
+      manually; a tiny inline script (progressive enhancement) adds copy
+      buttons + select-on-focus when JavaScript is available.
+
+  Snippets point at the absolute production badge URL (site.BaseURL) because
+  they are pasted on other sites; the preview <img>s use relative URLs so
+  local builds render locally-built badges. URLs mirror the built badge files
+  (/hacker/<slug>[.<style>][.extended].svg) — see docs/HACKER_BADGES.md.
+*/ -}}
+{{- $slug := .Data.Term | default .Page.Title | urlize -}}
+{{- $counts := partial "hacker-badge-counts.svg" . -}}
+{{- $badgeTitle := site.Params.badge_title | default site.Title | default "Hacking Archives" -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $profileURL := printf "%s/hacker/%s/" $base $slug -}}
+{{- $altSimple := printf "%s: %s" $badgeTitle $counts.simple -}}
+{{- $altExtended := $badgeTitle -}}
+{{- if $counts.hasparts -}}
+  {{- $altExtended = printf "%s: %s" $badgeTitle $counts.extended -}}
+{{- end -}}
+{{- $variants := slice
+  (dict "suffix" "" "name" "Sessions · Flat-square (default)" "alt" $altSimple)
+  (dict "suffix" ".flat" "name" "Sessions · Flat" "alt" $altSimple)
+  (dict "suffix" ".plastic" "name" "Sessions · Plastic" "alt" $altSimple)
+  (dict "suffix" ".extended" "name" "Detailed · Flat-square" "alt" $altExtended)
+  (dict "suffix" ".flat.extended" "name" "Detailed · Flat" "alt" $altExtended)
+  (dict "suffix" ".plastic.extended" "name" "Detailed · Plastic" "alt" $altExtended)
+-}}
+<details class="badge-embed" id="badge-embed">
+  <summary class="badge-embed-summary">
+    <img class="badge-embed-img no-invert" src="{{ printf "/hacker/%s.svg" $slug | relURL }}" alt="{{ $altSimple }}" height="20" loading="lazy">
+    <span class="badge-embed-title">Show it off — embed your badge</span>
+    <span class="badge-embed-hint">
+      <span class="badge-embed-hint-open">6 styles · copy-paste snippets</span>
+      <span class="badge-embed-hint-close">Hide snippets</span>
+    </span>
+  </summary>
+  <div class="badge-embed-body">
+    <p class="badge-embed-lede">Put a badge on your website, blog, or GitHub README — it links back to this profile. Pick a style, pick a format, copy the snippet.</p>
+    {{- /* Radios must be preceding siblings of .badge-embed-grid for the
+           CSS-only format toggle (~ selector) to work. */ -}}
+    <input type="radio" class="badge-embed-fmt" name="badge-embed-fmt" id="badge-fmt-html" checked>
+    <input type="radio" class="badge-embed-fmt" name="badge-embed-fmt" id="badge-fmt-md">
+    <div class="badge-embed-tabs">
+      <label class="badge-embed-fmt-label" for="badge-fmt-html">HTML</label>
+      <label class="badge-embed-fmt-label" for="badge-fmt-md">Markdown</label>
+    </div>
+    <div class="badge-embed-grid">
+      {{- range $i, $v := $variants -}}
+      {{- $badgeFile := printf "%s%s.svg" $slug $v.suffix -}}
+      {{- $badgeURL := printf "%s/hacker/%s" $base $badgeFile -}}
+      {{- $htmlCode := printf `<a href="%s"><img src="%s" alt="%s"></a>` $profileURL $badgeURL $v.alt -}}
+      {{- $mdCode := printf "[![%s](%s)](%s)" $v.alt $badgeURL $profileURL -}}
+      <div class="badge-embed-card">
+        <div class="badge-embed-preview">
+          <img class="badge-embed-img no-invert" src="{{ printf "/hacker/%s" $badgeFile | relURL }}" alt="{{ $v.alt }}" height="20" loading="lazy">
+        </div>
+        <div class="badge-embed-style">{{ $v.name }}</div>
+        <div class="badge-embed-code is-html">
+          <input type="text" readonly value="{{ $htmlCode }}" id="badge-code-html-{{ $i }}" aria-label="HTML embed code for the {{ $v.name }} badge">
+          <button type="button" class="badge-copy" data-target="badge-code-html-{{ $i }}" aria-live="polite">Copy</button>
+        </div>
+        <div class="badge-embed-code is-md">
+          <input type="text" readonly value="{{ $mdCode }}" id="badge-code-md-{{ $i }}" aria-label="Markdown embed code for the {{ $v.name }} badge">
+          <button type="button" class="badge-copy" data-target="badge-code-md-{{ $i }}" aria-live="polite">Copy</button>
+        </div>
+      </div>
+      {{- end -}}
+    </div>
+    <p class="badge-embed-note">Badges are rebuilt with every archive update, so the counts stay current. Profile link: <a href="{{ $profileURL }}">{{ $profileURL }}</a></p>
+  </div>
+</details>
+<script>
+(function () {
+  /* Progressive enhancement: reveal copy buttons + wire up clipboard.
+     Without JS the section still works (readonly inputs, manual copy,
+     CSS-only format tabs). */
+  document.documentElement.classList.add('has-js');
+  var section = document.getElementById('badge-embed');
+  if (!section) { return; }
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  each(section.querySelectorAll('.badge-copy'), function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('data-target'));
+      if (!input) { return; }
+      var restore = function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); };
+      var done = function (ok) {
+        if (ok) {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          window.setTimeout(restore, 2000);
+        } else {
+          /*Clipboard refused: leave the text selected for a manual copy. */
+          input.focus();
+          input.setSelectionRange(0, input.value.length);
+        }
+      };
+      var fallback = function () {
+        var ok = false;
+        try {
+          input.focus();
+          input.setSelectionRange(0, input.value.length);
+          ok = document.execCommand('copy');
+        } catch (err) { ok = false; }
+        done(ok);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(function () { done(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+  each(section.querySelectorAll('.badge-embed-code input'), function (input) {
+    var selectAll = function () { input.select(); };
+    input.addEventListener('focus', selectAll);
+    input.addEventListener('click', selectAll);
+  });
+})();
+</script>

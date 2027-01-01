@@ -64,7 +64,7 @@
     {{ end }}
     
     {{/* Add to conferences array */}}
-    {{ $conf := dict "name" $confName "title" ($name | humanize | title) "count" $count "firstDate" $firstDate "lastDate" $lastDate "timeframeDays" $timeframeDays "photopath" $photopath "logoBg" $logoBg "url" (printf "/conference/%s/" ($name | urlize)) }}
+    {{ $conf := dict "name" $confName "title" (partial "conference-label.html" $name) "count" $count "firstDate" $firstDate "lastDate" $lastDate "timeframeDays" $timeframeDays "photopath" $photopath "logoBg" $logoBg "url" (printf "/conference/%s/" ($name | urlize)) }}
     {{ $conferences = $conferences | append $conf }}
     {{ end }}
 {{ end }}

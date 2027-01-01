@@ -1,0 +1,23 @@
+{{- /* Conference display label for a taxonomy key.
+
+     Keys are lowercase slugs (e.g. "c0c0n"), but some conference names are
+     case-sensitive branding that `humanize | title` mangles ("c0c0n" becomes
+     "C0c0n"). Display overrides live in the data file `conference-labels`
+     (site data/conference-labels.json wins over any theme copy), keyed by the
+     lowercased slug:
+
+         { "c0c0n": "c0c0n" }
+
+     Everything not listed falls back to the previous behavior: key humanized
+     and title-cased.
+
+     Usage:  {{ partial "conference-label.html" $key }}
+             (key may be any casing; it is lowercased/trimmed here)
+*/ -}}
+{{- $key := lower (strings.TrimSpace (string .)) -}}
+{{- $label := $key | humanize | title -}}
+{{- $overrides := index hugo.Data "conference-labels" -}}
+{{- with $overrides -}}
+  {{- with index . $key -}}{{- $label = . -}}{{- end -}}
+{{- end -}}
+{{- return $label -}}

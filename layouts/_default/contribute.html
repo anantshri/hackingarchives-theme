@@ -101,7 +101,7 @@
           {{ $submitLink = printf "%s?usp=pp_url&%s=%s&%s=%s&%s=%s" $params.form_url $params.field_title (.Title | urlquery) $params.field_url (.Permalink | urlquery) $params.field_missing ($whatismissing | urlquery) }}
         {{ end }}
             <tr>
-              <td><a href="{{ .Permalink }}">{{ .Date.Format "2006/01/02" }} · {{ .Params.conference | humanize | title }} · {{ .Title }}</a></td>
+              <td><a href="{{ .Permalink }}">{{ .Date.Format "2006/01/02" }} · {{ partial "conference-label.html" .Params.conference }} · {{ .Title }}</a></td>
               <td>{{ range $i, $h := .Params.hacker }}{{ if $i }}, {{ end }}<a href="/hacker/{{ $h }}/">{{ $h | humanize | title }}</a>{{ end }}</td>
               <td><span class="helpwanted-badges">{{ $whatismissing }}</span></td>
               <td><a href="{{ $submitLink }}" class="helpwanted-btn" target="_blank" rel="noopener">I can help!</a></td>
@@ -136,7 +136,7 @@
         {{ $submitLink := "/contribute/#details-needed" }}
         {{ if $hasForm }}{{ $submitLink = printf "%s?usp=pp_url&%s=%s&%s=%s&%s=%s" $params.form_url $params.field_title (.Title | urlquery) $params.field_url (.Permalink | urlquery) $params.field_missing ($whatismissing | urlquery) }}{{ end }}
             <tr>
-              <td><a href="{{ .Permalink }}">{{ .Date.Format "2006/01/02" }} · {{ .Params.conference | humanize | title }} · {{ .Title }}</a></td>
+              <td><a href="{{ .Permalink }}">{{ .Date.Format "2006/01/02" }} · {{ partial "conference-label.html" .Params.conference }} · {{ .Title }}</a></td>
               <td>{{ range $i, $h := .Params.hacker }}{{ if $i }}, {{ end }}<a href="/hacker/{{ $h }}/">{{ $h | humanize | title }}</a>{{ end }}</td>
               <td><span class="helpwanted-badges">{{ $whatismissing }}</span></td>
               <td><a href="{{ $submitLink }}" class="helpwanted-btn" target="_blank" rel="noopener">I can help!</a></td>

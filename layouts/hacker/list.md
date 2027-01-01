@@ -62,7 +62,7 @@
 
 ### {{ .Key }}
 {{- range .Pages }}
-- [{{ .Title }}]({{ .RelPermalink }}index.md){{ if .Params.conference }} @ {{ .Params.conference | humanize | title }}{{ end }}
+- [{{ .Title }}]({{ .RelPermalink }}index.md){{ if .Params.conference }} @ {{ partial "conference-label.html" .Params.conference }}{{ end }}
 {{- end }}
 {{- end }}
 {{- end }}
