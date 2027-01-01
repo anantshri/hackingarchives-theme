@@ -251,12 +251,13 @@
       {{- if and (eq (index $parts 0) "blackhat") (ge (len $parts) 2) -}}
         {{- $base = "blackhat" -}}{{- $variant = index $parts 1 -}}
       {{- end -}}
-      {{- $label := $key | humanize | title -}}
+      {{- $label := partial "conference-label.html" $key -}}
       {{- if eq $variant "usa" -}}{{- $label = "BlackHat USA" -}}
       {{- else if or (eq $variant "eu") (eq $variant "europe") -}}{{- $label = "BlackHat Europe" -}}
       {{- else if eq $variant "asia" -}}{{- $label = "BlackHat Asia" -}}
       {{- else if eq $variant "sector" -}}{{- $label = "BlackHat SecTor" -}}
-      {{- else if eq $variant "us" -}}{{- $label = "BlackHat USA" -}}{{- end -}}
+      {{- else if eq $variant "us" -}}{{- $label = "BlackHat USA" -}}
+      {{- end -}}
       {{- if gt $c 1 -}}{{- $confs = $confs | append (dict "key" $base "variant" $variant "label" $label "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $key)) -}}{{- end -}}
     {{- end -}}
   {{- end -}}

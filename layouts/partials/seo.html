@@ -6,7 +6,7 @@
 {{- if .IsHome -}}
   {{- $seoTitle = .Site.Title -}}
 {{- else -}}
-  {{- $seoTitle = printf "%s | %s" (.Title | title) .Site.Title -}}
+  {{- $seoTitle = printf "%s | %s" .Title .Site.Title -}}
 {{- end -}}
 
 {{- /* ===== 2. Determine Page Description ===== */ -}}
@@ -39,7 +39,7 @@
       {{- range .Params.hacker -}}
         {{- $speakers = $speakers | append (. | humanize | title) -}}
       {{- end -}}
-      {{- $conf := .Params.conference | default "" | humanize | title -}}
+      {{- $conf := partial "conference-label.html" (.Params.conference | default "") -}}
       {{- if and (gt (len $speakers) 0) (ne $conf "") -}}
         {{- $seoDescription = printf "%s - %s by %s at %s (%d)." ($entryType | title) .Title (delimit $speakers ", ") $conf .Date.Year -}}
       {{- else if gt (len $speakers) 0 -}}
@@ -82,17 +82,17 @@
     {{- if eq $taxonomy "hacker" -}}
       {{- /* Hacker profile page */ -}}
       {{- $pageCount := len .Pages -}}
-      {{- $seoDescription = printf "Explore %s's security research contributions - %d entries including talks, tools, and publications on %s." (.Title | title) $pageCount .Site.Title -}}
+      {{- $seoDescription = printf "Explore %s's security research contributions - %d entries including talks, tools, and publications on %s." .Title $pageCount .Site.Title -}}
     {{- else if eq $taxonomy "conference" -}}
       {{- $pageCount := len .Pages -}}
-      {{- $seoDescription = printf "%s - %d talks and presentations by Indian security researchers, catalogued on %s." (.Title | title) $pageCount .Site.Title -}}
+      {{- $seoDescription = printf "%s - %d talks and presentations by Indian security researchers, catalogued on %s." .Title $pageCount .Site.Title -}}
     {{- else if eq $taxonomy "tool" -}}
-      {{- $seoDescription = printf "%s - Security tool featured on %s with talks and demonstrations." (.Title | title) .Site.Title -}}
+      {{- $seoDescription = printf "%s - Security tool featured on %s with talks and demonstrations." .Title .Site.Title -}}
     {{- else if eq $taxonomy "tag" -}}
       {{- $pageCount := len .Pages -}}
-      {{- $seoDescription = printf "Security research tagged '%s' - %d entries on %s." (.Title | title) $pageCount .Site.Title -}}
+      {{- $seoDescription = printf "Security research tagged '%s' - %d entries on %s." .Title $pageCount .Site.Title -}}
     {{- else if eq $taxonomy "award" -}}
-      {{- $seoDescription = printf "%s - Awards and recognition in the Indian security community on %s." (.Title | title) .Site.Title -}}
+      {{- $seoDescription = printf "%s - Awards and recognition in the Indian security community on %s." .Title .Site.Title -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -285,7 +285,7 @@
 
     {{- /* Profile-specific OG tags for hacker pages */ -}}
     {{- if eq $ogType "profile" }}
-    {{- $nameParts := split (.Title | title) " " }}
+    {{- $nameParts := split .Title " " }}
     {{- if ge (len $nameParts) 2 }}
     <meta property="profile:first_name" content="{{ index $nameParts 0 }}">
     <meta property="profile:last_name" content="{{ index $nameParts (sub (len $nameParts) 1) }}">

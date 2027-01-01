@@ -2,7 +2,7 @@
 {{ if .Params.hacker }}
 By: {{ range $index, $author := .Params.hacker }}{{ if gt $index 0 }}, {{ end }}{{ . | humanize | title }}{{ end }}
 {{ end }}
-{{ if .Params.conference }}Conference: {{ .Params.conference | humanize | title }}{{ end }}
+{{ if .Params.conference }}Conference: {{ partial "conference-label.html" .Params.conference }}{{ end }}
 {{ if .Date }}Year: {{ .Date.Year }}{{ end }}
 {{ if .Date }}Date: {{ .Date.Format "2006-01-02" }}{{ end }}
 

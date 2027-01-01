@@ -59,7 +59,7 @@
                         <div class="timeline-date">{{ .Date.Format "2006/01/02" }}</div>
                         <div class="timeline-content">
                             <span class="badge">{{ .Type | humanize | title }}</span>
-                            <a href="/conference/{{ lower .Params.conference | urlize }}">{{ .Params.conference | humanize | title }}</a>:
+                            <a href="/conference/{{ lower .Params.conference | urlize }}">{{ partial "conference-label.html" .Params.conference }}</a>:
                             <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                             {{ range .Params.hacker }}
                                 - <a href="/hacker/{{ . }}/">{{ . | humanize | title }}</a>
@@ -88,7 +88,7 @@
                             <span class="timeline-simple-type">{{ .Type | humanize }}</span>
                             <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                             <span class="timeline-simple-meta">
-                                @ {{ .Params.conference | humanize | title }}
+                                @ {{ partial "conference-label.html" .Params.conference }}
                             </span>
                         </li>
                     {{ end }}
@@ -117,7 +117,7 @@
                             <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
                         </h3>
                         <div class="timeline-card-meta">
-                            {{ .Params.conference | humanize | title }}
+                            {{ partial "conference-label.html" .Params.conference }}
                         </div>
                         <div class="timeline-card-hackers">
                             {{ range .Params.hacker }}
@@ -154,7 +154,7 @@
                             <td>{{ .Date.Format "2006-01-02" }}</td>
                             <td><span class="badge badge-sm">{{ .Type | humanize }}</span></td>
                             <td><a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a></td>
-                            <td>{{ .Params.conference | humanize | title }}</td>
+                            <td>{{ partial "conference-label.html" .Params.conference }}</td>
                             <td>
                                 {{ range $i, $h := .Params.hacker }}{{ if $i }}, {{ end }}{{ $h | humanize | title }}{{ end }}
                             </td>

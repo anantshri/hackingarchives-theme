@@ -112,7 +112,7 @@
   <b>Conferences Covered</b>:
   {{ range $index, $taxonomy := $.Site.Taxonomies.conference.ByCount -}}
     {{- if $index }}, {{ end -}}
-    <a href="/conference/{{ $taxonomy.Name | urlize }}">{{ $taxonomy.Name | humanize | title }} ({{ len $taxonomy.Pages }})</a>
+    <a href="/conference/{{ $taxonomy.Name | urlize }}">{{ partial "conference-label.html" $taxonomy.Name }} ({{ len $taxonomy.Pages }})</a>
   {{- end }}.
   <br /><br />
   See our <a href="/roadmap">roadmap</a> for coverage plans.
