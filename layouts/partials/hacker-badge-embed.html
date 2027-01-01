@@ -32,10 +32,10 @@
   {{- $altExtended = printf "%s: %s" $badgeTitle $counts.extended -}}
 {{- end -}}
 {{- $variants := slice
-  (dict "suffix" "" "name" "Sessions · Flat-square (default)" "alt" $altSimple)
-  (dict "suffix" ".flat" "name" "Sessions · Flat" "alt" $altSimple)
-  (dict "suffix" ".plastic" "name" "Sessions · Plastic" "alt" $altSimple)
-  (dict "suffix" ".extended" "name" "Detailed · Flat-square" "alt" $altExtended)
+  (dict "suffix" "" "name" "Entries · Blue (default)" "alt" $altSimple)
+  (dict "suffix" ".flat" "name" "Entries · Flat" "alt" $altSimple)
+  (dict "suffix" ".plastic" "name" "Entries · Plastic" "alt" $altSimple)
+  (dict "suffix" ".extended" "name" "Detailed · Blue" "alt" $altExtended)
   (dict "suffix" ".flat.extended" "name" "Detailed · Flat" "alt" $altExtended)
   (dict "suffix" ".plastic.extended" "name" "Detailed · Plastic" "alt" $altExtended)
 -}}
