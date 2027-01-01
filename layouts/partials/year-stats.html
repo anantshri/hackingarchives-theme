@@ -17,7 +17,6 @@
     topics (top 10: key/name/icon/blurb/count/share),
     tags (top 15: tag/count),
     speakers_ind (top 10: slug/title/count), speakers_ind_count,
-    speakers_intl (top 10: slug/title/count), speakers_intl_count,
     tools (top 10: slug/name/count), toolscount,
     books (slice of book pages), books_count,
     new_speakers,
@@ -25,8 +24,9 @@
 
   Counting rules:
   - one count per talk per focus area (tag -> area via content/focus related_tags)
-  - speakers deduped per talk (uniq of hacker + morehackers)
-  - Indian = slug appears in some hacker: field anywhere; morehackers-only = international
+  - speakers deduped per talk (uniq of hacker)
+  - Indian = slug appears in some hacker: field anywhere; morehackers: is archival
+    only and never counts toward any statistic
   - top-N ties broken deterministically via composite "skey" (count desc, key asc)
   - counters are plain dicts keyed "<year>|<value>" — scratch objects are never stored in
     dicts (struct methods do not survive the interface{} round-trip) and never iterated
@@ -83,20 +83,6 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- /* first-year tracking also covers morehackers-only slugs, so "new speakers" counts every speaker */ -}}
-  {{- $mRaw := .Params.morehackers -}}
-  {{- if and $mRaw (eq (printf "%T" $mRaw) "string") -}}{{- $mRaw = slice $mRaw -}}{{- end -}}
-  {{- if and $mRaw (not $isPanel) -}}
-    {{- range $mRaw -}}
-      {{- $slug := . | lower | strings.TrimSpace -}}
-      {{- if $slug -}}
-        {{- $fy := index $firstYear $slug -}}
-        {{- if or (not $fy) (lt $page.Date.Year $fy) -}}
-          {{- $firstYear = merge $firstYear (dict $slug $page.Date.Year) -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
 {{- end -}}
 
 {{- /* Stage 2: main pass — bucket every page per year into composite-keyed count dicts */ -}}
@@ -109,7 +95,6 @@
 {{- $tagN := dict -}}
 {{- $focusN := dict -}}
 {{- $indN := dict -}}
-{{- $intlN := dict -}}
 {{- range site.RegularPages -}}
   {{- $pg := . -}}
   {{- if eq .Section "hacker" -}}
@@ -182,26 +167,16 @@
         {{- $focusN = merge $focusN (dict $fk (add (index $focusN $fk | default 0) 1)) -}}
       {{- end -}}
 
-      {{- /* Speaker classification (per talk): a slug counts as Indian only from hacker:
-             occurrences; a morehackers: occurrence counts as international only when the slug
-             is not globally Indian (its Indian count comes from its own hacker: talk). */ -}}
+      {{- /* Speaker stats (per talk): hacker: slugs only — morehackers: is archival
+             and never counts toward any statistic. */ -}}
       {{- if not $isPanel -}}
       {{- $slugs := slice -}}
-      {{- $hset := dict -}}
       {{- $hRaw := .Params.hacker -}}
       {{- if and $hRaw (eq (printf "%T" $hRaw) "string") -}}{{- $hRaw = slice $hRaw -}}{{- end -}}
-      {{- if $hRaw -}}{{- range $hRaw -}}{{- $s := . | lower | strings.TrimSpace -}}{{- if $s -}}{{- $slugs = $slugs | append $s -}}{{- $hset = merge $hset (dict $s true) -}}{{- end -}}{{- end -}}{{- end -}}
-      {{- $mRaw := .Params.morehackers -}}
-      {{- if and $mRaw (eq (printf "%T" $mRaw) "string") -}}{{- $mRaw = slice $mRaw -}}{{- end -}}
-      {{- if $mRaw -}}{{- range $mRaw -}}{{- $s := . | lower | strings.TrimSpace -}}{{- if $s -}}{{- $slugs = $slugs | append $s -}}{{- end -}}{{- end -}}{{- end -}}
+      {{- if $hRaw -}}{{- range $hRaw -}}{{- $s := . | lower | strings.TrimSpace -}}{{- if $s -}}{{- $slugs = $slugs | append $s -}}{{- end -}}{{- end -}}{{- end -}}
       {{- range uniq $slugs -}}
-        {{- if index $hset . -}}
-          {{- $k := printf "%s|%s" $y . -}}
-          {{- $indN = merge $indN (dict $k (add (index $indN $k | default 0) 1)) -}}
-        {{- else if not (index $indian .) -}}
-          {{- $k := printf "%s|%s" $y . -}}
-          {{- $intlN = merge $intlN (dict $k (add (index $intlN $k | default 0) 1)) -}}
-        {{- end -}}
+        {{- $k := printf "%s|%s" $y . -}}
+        {{- $indN = merge $indN (dict $k (add (index $indN $k | default 0) 1)) -}}
       {{- end -}}
       {{- end -}}
     {{- end -}}
@@ -301,24 +276,8 @@
   {{- $indCount := len $spkInd -}}
   {{- $spkInd = first 10 (where (sort $spkInd "skey") "count" ">" 1) -}}
 
-  {{- $spkIntl := slice -}}
-  {{- range $k, $c := $intlN -}}
-    {{- if hasPrefix $k $yp -}}
-      {{- $slug := strings.TrimPrefix $yp $k -}}
-      {{- $spkIntl = $spkIntl | append (dict "slug" $slug "title" ($slug | humanize | title) "count" $c "skey" (printf "%05d-%s" (sub 99999 $c) $slug)) -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $intCount := len $spkIntl -}}
-  {{- $spkIntl = first 10 (where (sort $spkIntl "skey") "count" ">" 1) -}}
-
   {{- $newSpk := 0 -}}
   {{- range $k, $c := $indN -}}
-    {{- if hasPrefix $k $yp -}}
-      {{- $slug := strings.TrimPrefix $yp $k -}}
-      {{- if eq (index $firstYear $slug) (int $y) -}}{{- $newSpk = add $newSpk 1 -}}{{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- range $k, $c := $intlN -}}
     {{- if hasPrefix $k $yp -}}
       {{- $slug := strings.TrimPrefix $yp $k -}}
       {{- if eq (index $firstYear $slug) (int $y) -}}{{- $newSpk = add $newSpk 1 -}}{{- end -}}
@@ -340,7 +299,7 @@
 
   {{- $books := index $yearBooks $y | default slice -}}
 
-  {{- $out = merge $out (dict $y (dict "entries" $entries "full" $full "types" $types "confcount" $confCount "confs" $confs "topics" $topics "tags" $tags "speakers_ind" $spkInd "speakers_ind_count" $indCount "speakers_intl" $spkIntl "speakers_intl_count" $intCount "tools" $tools "toolscount" $toolCount "books" $books "books_count" (len $books) "new_speakers" $newSpk "focus_map" $focusMap)) -}}
+  {{- $out = merge $out (dict $y (dict "entries" $entries "full" $full "types" $types "confcount" $confCount "confs" $confs "topics" $topics "tags" $tags "speakers_ind" $spkInd "speakers_ind_count" $indCount "tools" $tools "toolscount" $toolCount "books" $books "books_count" (len $books) "new_speakers" $newSpk "focus_map" $focusMap)) -}}
 {{- end -}}
 
 {{- /* Stage 3b: year-over-year deltas (second loop so every year exists) */ -}}

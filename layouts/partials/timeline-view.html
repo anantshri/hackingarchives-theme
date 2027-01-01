@@ -32,6 +32,7 @@
 {{- $showFocusArea := .ShowFocusArea | default false -}}
 {{- $showTags := .ShowTags | default false -}}
 {{- $noYearGroup := .NoYearGroup | default false -}}
+{{- $noYearInDate := .NoYearInDate | default false -}}
 
 {{/* Load focus area data from content files */}}
 {{- $focusAreaConfig := dict -}}
@@ -48,7 +49,7 @@
 {{- $groupByYear := and (ge $totalEntries 6) (not $noYearGroup) -}}
 
 {{/* Build params dict for item templates - include ShowYearInDate when not grouping by year */}}
-{{- $itemParams := dict "ShowConference" $showConference "ShowHackers" $showHackers "ShowType" $showType "CurrentHacker" $currentHacker "ShowFocusArea" $showFocusArea "FocusAreaConfig" $focusAreaConfig "ShowTags" $showTags "ShowYearInDate" (not $groupByYear) -}}
+{{- $itemParams := dict "ShowConference" $showConference "ShowHackers" $showHackers "ShowType" $showType "CurrentHacker" $currentHacker "ShowFocusArea" $showFocusArea "FocusAreaConfig" $focusAreaConfig "ShowTags" $showTags "ShowYearInDate" (and (not $groupByYear) (not $noYearInDate)) -}}
 
 {{/* Year navigation (when grouping by year) */}}
 {{- $yearGroups := $pages.GroupByDate "2006" -}}

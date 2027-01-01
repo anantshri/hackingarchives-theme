@@ -56,14 +56,14 @@
   {{/* Auto-generated lede */}}
   {{/* Quick stats strip (mirrors home page stat cards) */}}
   <div class="stats-grid">
-    <div class="stat-card"><div class="stat-card-number">{{ $s.entries }}</div><div class="stat-card-label">Talks</div></div>
+    <div class="stat-card"><div class="stat-card-number">{{ $s.entries }}</div><div class="stat-card-label">Sessions</div></div>
     <div class="stat-card"><div class="stat-card-number">{{ $s.confcount }}</div><div class="stat-card-label">Conferences</div></div>
     <div class="stat-card"><div class="stat-card-number">{{ $s.speakers_ind_count }}</div><div class="stat-card-label">Indian Speakers</div></div>
     <div class="stat-card"><div class="stat-card-number">{{ $s.toolscount }}</div><div class="stat-card-label">Tools Demoed</div></div>
     <div class="stat-card"><div class="stat-card-number">{{ $s.books_count }}</div><div class="stat-card-label">Books</div></div>
   </div>
   {{- with $s.yoy -}}{{- if isset . "prev_entries" -}}
-  <p class="year-yoy-line">{{ $s.entries }} talks vs {{ .prev_entries }} in {{ .prev_year }} ({{ printf "%+.1f%%" .entries_pct }}), {{ $s.new_speakers }} speakers appeared for the first time.</p>
+  <p class="year-yoy-line">{{ $s.entries }} sessions (talks, tool demos, workshops, keynotes &amp; panels) vs {{ .prev_entries }} in {{ .prev_year }} ({{ printf "%+.1f%%" .entries_pct }}), {{ $s.new_speakers }} first-time speakers (panels excluded).</p>
   {{- end -}}{{- end -}}
   {{- end -}}
 
@@ -257,7 +257,7 @@
     {{- range $buckets -}}
       {{- if gt (len .pages) 0 -}}
       <h3 id="sessions-{{ .label | urlize }}">{{ .label }} ({{ len .pages }})</h3>
-      {{ partial "timeline-view.html" (dict "Pages" .pages "Context" $ "Style" "simple" "ShowConference" true "ShowHackers" true "ShowType" false "NoYearGroup" true) }}
+      {{ partial "timeline-view.html" (dict "Pages" .pages "Context" $ "Style" "simple" "ShowConference" true "ShowHackers" true "ShowType" false "NoYearGroup" true "NoYearInDate" true) }}
       {{- end -}}
     {{- end -}}
     {{- if eq (len $talks) 0 -}}

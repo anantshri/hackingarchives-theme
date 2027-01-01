@@ -5942,4 +5942,15 @@ html.has-js .badge-copy.copied {
   .badge-embed-body {
     padding: var(--spacing-md);
   }
+}/* Mobile: stack simple-timeline fields as separate lines (DATE / CONF / Title / Artifact / Speakers) */
+@media (max-width: 640px) {
+  .timeline-simple-list li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+  .timeline-simple-list li .timeline-sep { display: none; }
 }
+
+
