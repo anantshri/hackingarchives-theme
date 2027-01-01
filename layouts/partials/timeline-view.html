@@ -83,6 +83,26 @@
         {{- else -}}
             {{- range $pages.GroupByDate "2006" -}}
                 <div class="timeline-year" id="year-{{ .Key }}">---- {{ .Key }} ----</div>
+                {{- $cTalk := 0 -}}{{- $cPanel := 0 -}}{{- $cDemo := 0 -}}{{- $cKeynote := 0 -}}{{- $cWorkshop := 0 -}}{{- $cOther := 0 -}}
+                {{- range .Pages -}}
+                    {{- $t := lower (strings.TrimSpace (string .Type)) -}}
+                    {{- if eq $t "talk" -}}{{- $cTalk = add $cTalk 1 -}}
+                    {{- else if eq $t "panel" -}}{{- $cPanel = add $cPanel 1 -}}
+                    {{- else if or (eq $t "tool demo") (eq $t "arsenal") -}}{{- $cDemo = add $cDemo 1 -}}
+                    {{- else if eq $t "keynote" -}}{{- $cKeynote = add $cKeynote 1 -}}
+                    {{- else if eq $t "workshop" -}}{{- $cWorkshop = add $cWorkshop 1 -}}
+                    {{- else -}}{{- $cOther = add $cOther 1 -}}{{- end -}}
+                {{- end -}}
+                {{- $parts := slice -}}
+                {{- if gt $cTalk 0 -}}{{- $parts = $parts | append (printf "%d Talk%s" $cTalk (cond (eq $cTalk 1) "" "s")) -}}{{- end -}}
+                {{- if gt $cPanel 0 -}}{{- $parts = $parts | append (printf "%d Panel%s" $cPanel (cond (eq $cPanel 1) "" "s")) -}}{{- end -}}
+                {{- if gt $cDemo 0 -}}{{- $parts = $parts | append (printf "%d Tool Demo%s" $cDemo (cond (eq $cDemo 1) "" "s")) -}}{{- end -}}
+                {{- if gt $cKeynote 0 -}}{{- $parts = $parts | append (printf "%d Keynote%s" $cKeynote (cond (eq $cKeynote 1) "" "s")) -}}{{- end -}}
+                {{- if gt $cWorkshop 0 -}}{{- $parts = $parts | append (printf "%d Workshop%s" $cWorkshop (cond (eq $cWorkshop 1) "" "s")) -}}{{- end -}}
+                {{- if gt $cOther 0 -}}{{- $parts = $parts | append (printf "%d Other Session%s" $cOther (cond (eq $cOther 1) "" "s")) -}}{{- end -}}
+                {{- with $parts -}}
+                <div class="timeline-year-breakdown">{{ delimit . ", " }}</div>
+                {{- end -}}
                 {{- range .Pages -}}
                     {{ template "timeline-item-visual" (merge $itemParams (dict "Page" .)) }}
                 {{- end -}}

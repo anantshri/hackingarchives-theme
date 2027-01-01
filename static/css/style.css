@@ -1921,6 +1921,13 @@ thead, tfoot, tr:nth-child(even) {
   scroll-margin-top: 80px;
 }
 
+/* Per-year activity breakdown under the year marker (hacker Hacktivity) */
+.timeline-year-breakdown {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  margin: calc(-1 * var(--spacing-lg)) 0 var(--spacing-lg);
+}
+
 /* Year Navigation (jump-to-year strip: timeline, awards, books) */
 .year-navigation {
   background: var(--color-info-bg);
