@@ -32,12 +32,12 @@
   {{- $altExtended = printf "%s: %s" $badgeTitle $counts.extended -}}
 {{- end -}}
 {{- $variants := slice
-  (dict "suffix" "" "name" "Entries · Blue (default)" "alt" $altSimple)
+  (dict "suffix" "" "name" "Entries · Plastic (default)" "alt" $altSimple)
   (dict "suffix" ".flat" "name" "Entries · Flat" "alt" $altSimple)
-  (dict "suffix" ".plastic" "name" "Entries · Plastic" "alt" $altSimple)
-  (dict "suffix" ".extended" "name" "Detailed · Blue" "alt" $altExtended)
+  (dict "suffix" ".blue" "name" "Entries · Blue" "alt" $altSimple)
+  (dict "suffix" ".extended" "name" "Detailed · Plastic (default)" "alt" $altExtended)
   (dict "suffix" ".flat.extended" "name" "Detailed · Flat" "alt" $altExtended)
-  (dict "suffix" ".plastic.extended" "name" "Detailed · Plastic" "alt" $altExtended)
+  (dict "suffix" ".blue.extended" "name" "Detailed · Blue" "alt" $altExtended)
 -}}
 <details class="badge-embed" id="badge-embed">
   <summary class="badge-embed-summary">
@@ -70,11 +70,11 @@
         </div>
         <div class="badge-embed-style">{{ $v.name }}</div>
         <div class="badge-embed-code is-html">
-          <input type="text" readonly value="{{ $htmlCode }}" id="badge-code-html-{{ $i }}" aria-label="HTML embed code for the {{ $v.name }} badge">
+          <input type="text" readonly value="{{ $htmlCode }}" id="badge-code-html-{{ $i }}" aria-label="HTML embed code for the {{ strings.TrimSuffix " (default)" $v.name }} badge">
           <button type="button" class="badge-copy" data-target="badge-code-html-{{ $i }}" aria-live="polite">Copy</button>
         </div>
         <div class="badge-embed-code is-md">
-          <input type="text" readonly value="{{ $mdCode }}" id="badge-code-md-{{ $i }}" aria-label="Markdown embed code for the {{ $v.name }} badge">
+          <input type="text" readonly value="{{ $mdCode }}" id="badge-code-md-{{ $i }}" aria-label="Markdown embed code for the {{ strings.TrimSuffix " (default)" $v.name }} badge">
           <button type="button" class="badge-copy" data-target="badge-code-md-{{ $i }}" aria-live="polite">Copy</button>
         </div>
       </div>

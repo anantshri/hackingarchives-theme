@@ -1,4 +1,4 @@
-{{- /* Badge SVG output for hacker term pages.
+{{- /* Badge SVG output for hacker term pages (default style: plastic).
      Renders a sharable, embeddable badge showing the archive title
      (site title, or params.badge_title when set) and the number of
      entries recorded for this hacker.
@@ -28,13 +28,26 @@
 {{- $labelW := add (mul $labelLen $charW) (mul $padX 2) -}}
 {{- $valueW := add (mul $valueLen $charW) (mul $padX 2) -}}
 {{- $totalW := add $labelW $valueW -}}
+{{- $uid := printf "%s-plastic-def" (.Data.Term | default .Page.Title | urlize) -}}
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $totalW }}" height="20" role="img" aria-label="{{ $label }}: {{ $value }}">
   <title>{{ $label }}: {{ $value }}</title>
-  <rect width="{{ $labelW }}" height="20" fill="#24292e"/>
-  <rect x="{{ $labelW }}" width="{{ $valueW }}" height="20" fill="#007ec6"/>
-  <g fill="#ffffff" text-anchor="middle" font-family="Verdana, DejaVu Sans, sans-serif" font-size="{{ $fontSize }}">
-    <text x="{{ div $labelW 2.0 }}" y="14">{{ $label }}</text>
-    <text x="{{ add $labelW (div $valueW 2.0) }}" y="14">{{ $value }}</text>
+  <defs>
+    <clipPath id="rc-{{ $uid }}"><rect width="{{ $totalW }}" height="20" rx="3"/></clipPath>
+    <linearGradient id="gl-{{ $uid }}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#rc-{{ $uid }})">
+    <rect width="{{ $labelW }}" height="20" fill="#24292e"/>
+    <rect x="{{ $labelW }}" width="{{ $valueW }}" height="20" fill="#2ea44f"/>
+    <rect width="{{ $labelW }}" height="20" fill="url(#gl-{{ $uid }})"/>
+    <rect x="{{ $labelW }}" width="{{ $valueW }}" height="20" fill="url(#gl-{{ $uid }})"/>
+    <g fill="#ffffff" text-anchor="middle" font-family="Verdana, DejaVu Sans, sans-serif" font-size="{{ $fontSize }}">
+      <text x="{{ div $labelW 2.0 }}" y="14">{{ $label }}</text>
+      <text x="{{ add $labelW (div $valueW 2.0) }}" y="14">{{ $value }}</text>
+    </g>
   </g>
 </svg>
