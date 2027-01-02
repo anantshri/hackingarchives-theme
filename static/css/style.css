@@ -5957,7 +5957,7 @@ html.has-js .badge-copy.copied {
     align-items: flex-start;
     gap: 0.15rem;
   }
-  .timeline-simple-list li .timeline-sep { display: none; }
+  .timeline-simple-list li > .timeline-sep { display: none; }
 }
 
 

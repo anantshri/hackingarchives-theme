@@ -258,12 +258,13 @@
     {{- $showYearInDate := .ShowYearInDate | default false -}}
     
     <li>
+        <span class="timeline-simple-meta">
         <span class="timeline-simple-date">{{ if $showYearInDate }}{{ $page.Date.Format "Jan 02, 2006" }}{{ else }}{{ $page.Date.Format "Jan 02" }}{{ end }}</span>
-        
         {{- if and $showConference $page.Params.conference -}}
             <span class="timeline-sep">-</span>
-            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ partial "conference-label.html" $page.Params.conference }}</a>{{- if $page.Params.subconference -}}<span class="timeline-subconf">({{ $page.Params.subconference | humanize | title }})</span>{{- else if and (eq (lower $page.Params.conference) "blackhat") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(Arsenal)</span>{{- else if and (eq (lower $page.Params.conference) "defcon") (eq (lower $page.Type) "tool demo") -}}<span class="timeline-subconf">(DemoLabs)</span>{{- end -}}
+            <a href="/conference/{{ lower $page.Params.conference | urlize }}" class="timeline-simple-conf">{{ partial "conference-label.html" $page.Params.conference }}</a>{{- $subconf := "" -}}{{- with $page.Params.subconference -}}{{- $subconf = . | humanize | title -}}{{- end -}}{{- $confLower := lower (strings.TrimSpace (string $page.Params.conference)) -}}{{- $fparts := split $page.File.ContentBaseName "_" -}}{{- $variant := "" -}}{{- if ge (len $fparts) 2 -}}{{- $v := lower (index $fparts 1) -}}{{- if eq $confLower "blackhat" -}}{{- if in (slice "usa" "us") $v -}}{{- $variant = "USA" -}}{{- else if in (slice "eu" "europe") $v -}}{{- $variant = "Europe" -}}{{- else if eq $v "asia" -}}{{- $variant = "Asia" -}}{{- else if eq $v "india" -}}{{- $variant = "India" -}}{{- else if eq $v "sector" -}}{{- $variant = "SecTor" -}}{{- end -}}{{- else if and (eq $confLower "defcon") (eq $v "sg") -}}{{- $variant = "SG" -}}{{- end -}}{{- end -}}{{- $typeLower := lower (strings.TrimSpace (string $page.Type)) -}}{{- if eq $confLower "blackhat" -}}{{- if in (slice "tool demo" "arsenal") $typeLower -}}{{- $subconf = "Arsenal" -}}{{- end -}}{{- else if eq $confLower "defcon" -}}{{- if in (slice "tool demo" "arsenal") $typeLower -}}{{- $subconf = "DemoLabs" -}}{{- end -}}{{- end -}}{{- $badges := slice -}}{{- if $variant -}}{{- $badges = $badges | append $variant -}}{{- end -}}{{- if $subconf -}}{{- $badges = $badges | append $subconf -}}{{- end -}}{{- if gt (len $badges) 0 -}}<span class="timeline-subconf">({{ delimit $badges " · " }})</span>{{- end -}}
         {{- end -}}
+        </span>
         
         {{- if and $showType $page.Type -}}
             <span class="timeline-sep">-</span>

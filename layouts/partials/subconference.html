@@ -1,3 +1,25 @@
-{{- if .Params.subconference }} : {{ .Params.subconference | humanize | title }}{{- end -}}
-{{- if and (eq (lower .Params.conference) "blackhat") ( eq (lower .Type) "tool demo") }} : Arsenal{{- end -}}
-{{- if and (eq (lower .Params.conference) "defcon") ( eq (lower .Type) "tool demo") }} : DemoLabs{{- end -}}
+{{- /* Edition / sub-conference markers for a session page, joined with " · ".
+       Edition derives from the filename variant (blackhat_usa_, blackhat_eu_,
+       blackhat_india_, blackhat_asia_, blackhat_sector_, defcon_sg_); explicit
+       subconference frontmatter wins; Arsenal / DemoLabs follow the type rule. */ -}}
+{{- $bits := slice -}}
+{{- with .Params.subconference -}}{{- $bits = $bits | append (. | humanize | title) -}}{{- end -}}
+{{- $confLower := lower (string .Params.conference) -}}
+{{- $fparts := split .File.ContentBaseName "_" -}}
+{{- $variant := "" -}}
+{{- if ge (len $fparts) 2 -}}
+  {{- $v := lower (index $fparts 1) -}}
+  {{- if eq $confLower "blackhat" -}}
+    {{- if in (slice "usa" "us") $v -}}{{- $variant = "USA" -}}
+    {{- else if in (slice "eu" "europe") $v -}}{{- $variant = "Europe" -}}
+    {{- else if eq $v "asia" -}}{{- $variant = "Asia" -}}
+    {{- else if eq $v "india" -}}{{- $variant = "India" -}}
+    {{- else if eq $v "sector" -}}{{- $variant = "SecTor" -}}
+    {{- end -}}
+  {{- else if and (eq $confLower "defcon") (eq $v "sg") -}}{{- $variant = "SG" -}}
+  {{- end -}}
+{{- end -}}
+{{- if $variant -}}{{- $bits = $bits | append $variant -}}{{- end -}}
+{{- if and (eq $confLower "blackhat") (eq (lower .Type) "tool demo") -}}{{- $bits = $bits | append "Arsenal" -}}{{- end -}}
+{{- if and (eq $confLower "defcon") (eq (lower .Type) "tool demo") -}}{{- $bits = $bits | append "DemoLabs" -}}{{- end -}}
+{{- if gt (len $bits) 0 -}} : {{ delimit $bits " · " }}{{- end -}}
