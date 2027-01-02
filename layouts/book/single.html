@@ -21,7 +21,7 @@
         <div class="book-placeholder">No Cover Available</div>
       {{ else }}
         {{ $img_link = .Value }}
-        <img src='{{ ($img_link.Resize "x400 q100").RelPermalink }}' alt="{{ $.Title }}" class="book-cover" />
+        <img loading="lazy" decoding="async" src='{{ ($img_link.Resize "x400 q100").RelPermalink }}' alt="{{ $.Title }}" class="book-cover" />
       {{ end }}
     {{ end }}
   </div>

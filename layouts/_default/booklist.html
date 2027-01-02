@@ -107,7 +107,7 @@
         <div class="book-card">
           <a href="{{ .RelPermalink }}">
             {{ with resources.GetMatch $img_loc }}
-              <img src='{{ (.Resize "x300 q100").RelPermalink }}' alt="{{ $.Title }}" />
+              <img loading="lazy" decoding="async" src='{{ (.Resize "x300 q100").RelPermalink }}' alt="{{ $.Title }}" />
             {{ else }}
               <div class="book-placeholder">No Image</div>
             {{ end }}

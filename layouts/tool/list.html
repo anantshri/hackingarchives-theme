@@ -39,7 +39,7 @@
     <span class="confphoto confphoto-svg no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" aria-label="{{ .Title }} logo">{{ $logoSVG.Content | safeHTML }}</span>
     <br />
   {{ else if $photopath }}
-    <img class="confphoto no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" src="{{ $photopath }}" alt="{{ .Title }} logo">
+    <img loading="lazy" decoding="async" class="confphoto no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" src="{{ $photopath }}" alt="{{ .Title }} logo">
     <br />
   {{ end }}
     <br />
@@ -87,13 +87,13 @@
 <div>
 {{ $reponame := split .Params.github "/" }}
 <center>
-<img src="https://flat.badgen.net/github/license/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/last-commit/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/release/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/tag/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/contributors/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/commits/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
-<img src="https://flat.badgen.net/github/stars/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/license/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/last-commit/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/release/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/tag/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/contributors/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/commits/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
+<img loading="lazy" decoding="async" src="https://flat.badgen.net/github/stars/{{ index $reponame 3 }}/{{ index $reponame 4 }}" />
 
 </center>
 <br />
@@ -105,7 +105,7 @@
 <div>
 {{ $reponame := split .Params.gitlab "/" }}
 <center>
-  <img src="https://gitlab.com/{{ index $reponame 3 }}/{{ index $reponame 4 }}/-/badges/release.svg" />
+  <img loading="lazy" decoding="async" src="https://gitlab.com/{{ index $reponame 3 }}/{{ index $reponame 4 }}/-/badges/release.svg" />
 </center>
 <br />
 </div>

@@ -27,7 +27,7 @@
       {{- range .Pages -}}
         <div class="timeline-card award-card">
           <div class="award-card-trophy">
-            <img src="/fontawesome/award.svg" class="award-icon" alt="Award" width="32" height="32">
+            <img loading="lazy" decoding="async" src="/fontawesome/award.svg" class="award-icon" alt="Award" width="32" height="32">
           </div>
           {{- if .Params.hacker -}}
             <div class="timeline-card-hackers award-card-hackers">
@@ -58,7 +58,7 @@
     {{- range $pages -}}
       <div class="timeline-card award-card">
         <div class="award-card-trophy">
-          <img src="/fontawesome/award.svg" class="award-icon" alt="Award" width="32" height="32">
+          <img loading="lazy" decoding="async" src="/fontawesome/award.svg" class="award-icon" alt="Award" width="32" height="32">
         </div>
         {{- if .Params.hacker -}}
           <div class="timeline-card-hackers award-card-hackers">

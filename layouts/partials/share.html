@@ -64,7 +64,7 @@
   
   <details class="share-box">
     <summary class="share-box-trigger" aria-label="Share this page">
-      <img src="/fontawesome/share.svg" alt="" class="share-box-icon-img">
+      <img loading="lazy" decoding="async" src="/fontawesome/share.svg" alt="" class="share-box-icon-img">
     </summary>
     <div class="share-buttons">
       {{- range $services -}}
@@ -90,7 +90,7 @@
              rel="noopener noreferrer nofollow"
              title="Share on {{ $service.name }}">
             {{- if $iconExists -}}
-              <img src="{{ $iconPath }}" alt="" class="share-icon">
+              <img loading="lazy" decoding="async" src="{{ $iconPath }}" alt="" class="share-icon">
             {{- end -}}
             <span class="share-icon-text">{{ $service.name }}</span>
           </a>

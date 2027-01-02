@@ -103,7 +103,7 @@
             <a href="/hacker/{{ $hackerName | urlize }}/" class="hacker-card">
               <div class="hacker-card-photo-wrap">
                 {{- if $photopath -}}
-                  <img class="hacker-card-photo" src="{{ $photopath }}" alt="" loading="lazy" width="80" height="80">
+                  <img class="hacker-card-photo" src="{{ $photopath }}" alt="" loading="lazy" decoding="async" width="80" height="80">
                 {{- else -}}
                   <span class="hacker-card-placeholder" aria-hidden="true">{{ substr $displayTitle 0 1 | upper }}</span>
                 {{- end -}}

@@ -148,7 +148,7 @@
   {{- end -}}
 
   {{- if $photopath }}
-    <img class="profile-image" src="{{ $photopath }}" alt="Profile photo of {{ .Title | title }}">
+    <img loading="lazy" decoding="async" class="profile-image" src="{{ $photopath }}" alt="Profile photo of {{ .Title | title }}">
   {{ end }}
 
   <div class="profile-info">

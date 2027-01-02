@@ -5276,6 +5276,9 @@ body.dark .profile-header .share-box .share-box-icon-img {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+  /* skip layout/paint for offscreen cards — the /hacker/ directory has 7k+ cards */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100px;
   min-height: 100px;
   padding: var(--spacing-md);
   background: var(--color-card-bg);

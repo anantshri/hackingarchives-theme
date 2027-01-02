@@ -13,7 +13,7 @@
               $params.field_missing ("Correction / Update" | urlquery) }}
         {{ end }}
         <a href="{{ $correctLink }}" class="entry-correct-link" target="_blank" rel="noopener" title="Suggest a correction or update">
-            <img src="/fontawesome/edit.svg" alt="" class="entry-correct-icon">
+            <img loading="lazy" decoding="async" src="/fontawesome/edit.svg" alt="" class="entry-correct-icon">
         </a>
         {{ partial "share.html" . }}
     </div>
@@ -22,7 +22,7 @@
     {{ $entryType := .Type | default "" | lower | strings.TrimSpace }}
     {{ if and (eq $entryType "award") .Params.award }}
     <div class="entry-award-badge">
-      <img src="/fontawesome/award.svg" class="award-icon-header" alt="Award">
+      <img loading="lazy" decoding="async" src="/fontawesome/award.svg" class="award-icon-header" alt="Award">
     </div>
     {{ end }}
 
@@ -121,7 +121,7 @@
         $params.field_missing ($whatismissing | urlquery) }}
   {{ end }}
   <div class="entry-needhelp">
-    <img src="/fontawesome/info.svg" alt="" class="entry-needhelp-icon">
+    <img loading="lazy" decoding="async" src="/fontawesome/info.svg" alt="" class="entry-needhelp-icon">
     <div class="entry-needhelp-text">
       <strong>We need help to complete this entry!</strong>
       <span>Missing: {{ $whatismissing }}</span>

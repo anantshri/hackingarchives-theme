@@ -14,7 +14,7 @@
     {{ end }}
   {{ end }}
   {{ if $photopath }}
-    <img class="confphoto no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" src="{{ $photopath }}" alt="{{ .Title }} logo">
+    <img loading="lazy" decoding="async" class="confphoto no-invert{{ with .Params.logo_bg }} logo-bg-{{ . }}{{ end }}" src="{{ $photopath }}" alt="{{ .Title }} logo">
   {{ end }}
   <div class="confcontainer">
     <h2><b>{{ .Title | markdownify }}</b></h2>

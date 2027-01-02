@@ -29,6 +29,6 @@
       {{- if not $hasProtocol -}}
         {{- $url = print "https://" $url -}}
       {{- end -}}
-      <a href="{{ $url }}" target="_blank" rel="noreferrer noopener"><img src="{{ $value }}" class="icons"></a>
+      <a href="{{ $url }}" target="_blank" rel="noreferrer noopener"><img loading="lazy" decoding="async" src="{{ $value }}" class="icons"></a>
     {{- end -}}
   {{- end -}}

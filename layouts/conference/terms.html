@@ -78,7 +78,7 @@
     <a href="{{ .url }}" class="conference-card conference-card-link">
         <div class="conference-card-logo">
             {{ if .photopath }}
-                <img src="{{ .photopath }}" alt="{{ .title }}" class="conference-card-logo-img{{ with .logoBg }} logo-bg-{{ . }}{{ end }}">
+                <img loading="lazy" decoding="async" src="{{ .photopath }}" alt="{{ .title }}" class="conference-card-logo-img{{ with .logoBg }} logo-bg-{{ . }}{{ end }}">
             {{ else }}
                 <span class="conference-card-logo-placeholder" aria-hidden="true">&#127919;</span>
             {{ end }}

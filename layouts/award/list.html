@@ -21,10 +21,10 @@
     {{- end -}}
   {{- end -}}
   {{ if $awardPhoto }}
-    <img class="confphoto no-invert" src="{{ $awardPhoto }}" alt="{{ .Title }}">
+    <img loading="lazy" decoding="async" class="confphoto no-invert" src="{{ $awardPhoto }}" alt="{{ .Title }}">
   {{ else }}
   <span class="confphoto confphoto-svg no-invert" aria-label="{{ .Title }} award">
-    <img src="/fontawesome/award.svg" alt="Award" class="award-header-icon" width="80" height="80">
+    <img loading="lazy" decoding="async" src="/fontawesome/award.svg" alt="Award" class="award-header-icon" width="80" height="80">
   </span>
   {{ end }}
   <br />
